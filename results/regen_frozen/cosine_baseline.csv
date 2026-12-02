@@ -1,0 +1,16 @@
+encoder,task,method,train_pairs,threshold,val_accuracy,accuracy_all,roc_auc,n_test,source
+siglip2,task1,cosine_no_head,0,0.783316,0.6440,0.6750,0.7168,1000,measured_regen_features
+siglip2,task1_dim,cosine_no_head,0,0.783316,0.6440,0.5650,0.7050,1000,measured_regen_features
+siglip2,task2,cosine_no_head,0,,,0.7880,,1000,measured_regen_features
+siglip2,task1,trained_head,20000,0.476880,,0.7420,,1000,measured_regen_head
+siglip2,task1_dim,trained_head,20000,0.476880,,0.6770,,1000,measured_regen_head
+siglip2,task2,trained_head,20000,0.476880,,0.8720,,1000,measured_regen_head
+embeddinggemma2,task1,cosine_no_head,0,0.855799,0.6450,0.6490,0.7077,1000,measured_regen_features
+embeddinggemma2,task1_dim,cosine_no_head,0,0.855799,0.6450,0.5450,0.6834,1000,measured_regen_features
+embeddinggemma2,task2,cosine_no_head,0,,,0.7770,,1000,measured_regen_features
+embeddinggemma2,task1,trained_head,20000,0.545321,,0.7450,,1000,measured_regen_head
+embeddinggemma2,task1_dim,trained_head,20000,0.545321,,0.6650,,1000,measured_regen_head
+embeddinggemma2,task2,trained_head,20000,0.545321,,0.8540,,1000,measured_regen_head
+qwen3vl8b,task1,zero_shot,0,,,0.6530,,1000,measured_m4
+qwen3vl8b,task1_dim,zero_shot,0,,,0.6320,,1000,measured_m4
+qwen3vl8b,task2,zero_shot,0,,,0.3340,,1000,measured_m4

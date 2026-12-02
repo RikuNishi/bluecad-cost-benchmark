@@ -1,0 +1,5 @@
+condition,seed,gt,pred_A_mean,pred_B_mean,pred_C_mean,pred_D_mean,pred_E_mean,row_total_mean
+qwen3vl8b_ft,mean_3seeds,A,148.0,97.333333,0.666667,4.333333,7.666667,258.0
+qwen3vl8b_ft,mean_3seeds,B,6.666667,41.666667,190.0,2.0,0.666667,241.0
+qwen3vl8b_ft,mean_3seeds,C,7.333333,8.0,15.666667,230.666667,0.333333,262.0
+qwen3vl8b_ft,mean_3seeds,D,21.666667,4.0,4.0,24.333333,185.0,239.0

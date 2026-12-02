@@ -14,7 +14,8 @@ from pathlib import Path
 SRC = Path(__file__).with_name('paper.md')
 OUT = Path(__file__).with_name('paper.typ')
 
-SPAN_FIGURES = {'fig_protocol.png', 'fig_head_detail.png', 'fig_lora_detail.png'}
+SPAN_FIGURES = {'fig_protocol.png', 'fig_head_detail.png', 'fig_lora_detail.png',
+                'cost_accuracy.png', 'learning_curves.png'}
 
 
 def esc_text(s: str) -> str:
@@ -85,6 +86,10 @@ def parse_table(block):
 
 
 def emit_table(rows, caption):
+    if caption:
+        # Typst auto-prepends the "表 N" supplement to table captions;
+        # drop the md-side "表 N:" prefix so it is not printed twice.
+        caption = re.sub(r'^表\s*\d+\s*[:：]\s*', '', caption)
     ncol = max(len(r) for r in rows)
     lines = ['#figure(', f'  table(columns: {ncol}, stroke: none,']
     lines.append('    table.hline(stroke: 0.8pt),')

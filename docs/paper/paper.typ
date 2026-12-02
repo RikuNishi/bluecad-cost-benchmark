@@ -57,7 +57,7 @@
 
 + *非対称なバイアスの特定。* Task 1-dim のグループ別内訳で、追加学習モデルが否定項目では 0.85–0.97 に達する一方、肯定項目では 0.40–0.56 に落ちることを示した。[1] の「バイアスが強まる」という所見を、本稿の統制条件でも追認し、公式 tier 単位で定量化したものである。
 
-+ *再現可能な記録一式。* 予測・メトリクス・コスト記録をrun ごとに保存し、主比較 39 セルの予測由来指標を保存済み予測から再計算で検証した（全て一致）。あわせて、本研究の学習ペアと公式評価 item の部品重複を全量照合し、層別精度まで開示する。
++ *再現可能な記録一式。* 予測・メトリクス・コスト記録をrun ごとに保存し、主比較の全 39 項目（タスク × 条件 ×seed）の予測由来指標を保存済み予測から再計算で検証した（全て一致）。あわせて、本研究の学習ペアと公式評価 item の部品重複を全量照合し、層別精度まで開示する。
 
 = 2. 関連研究
 
@@ -71,7 +71,7 @@
 
 == 3.1 データとタスク
 
-公式 item JSON を配布どおりに使用し、画像パスだけを手元の配置に書き換えた（AGENTS 契約どおり、問題の組み合わせ・候補順・正解・視点は一切再生成していない）。データ監査（M1）の結果、配布split の ID 数は train 26,039 / validation 2,890 / test 1,000で、[1] v2 が記す 27,479 / 1,446 / 1,000 とは異なる（配布物と論文記載の差として記録する）。各タスクは 1,000 問で、正解分布はほぼ均等である。一方で train リストには配布データの無い4 件の ID が含まれ、shard-0000 の標本 500 部品では renders のtransforms.json が欠けていた（本稿の評価には影響しない）。
+公式 item JSON を配布どおりに使用し、画像パスだけを手元の配置に書き換えた（問題の組み合わせ・候補順・正解・視点は一切再生成していない）。データ監査の結果、配布split の ID 数は train 26,039 / validation 2,890 / test 1,000で、[1] v2 が記す 27,479 / 1,446 / 1,000 とは異なる（配布物と論文記載の差として記録する）。各タスクは 1,000 問で、正解分布はほぼ均等である。一方で train リストには配布データの無い4 件の ID が含まれ、shard-0000 の標本 500 部品では renders のtransforms.json が欠けていた（本稿の評価には影響しない）。
 
 もう 1 点、学習データと評価問題の関係を開示する。公式評価item は主対象の 1,000 部品以外も負例・候補として参照しており（Task 1 系は 1,216 部品、Task 2 は 1,714 部品）、本研究の学習 manifest に現れる部品と重なる。seed 0 では Task 1 の121 問・Task 2 の 549 問が学習に使った部品を参照し、検証manifest との重なりも Task 1 で 16 問ある。したがって「評価入力は全て未見の部品」とは言えない。この重なりの影響は4.9 節で層別に示す。なお本件は、データセットが train / val に分かれているかどうかとは別の話で、こちらの学習ペアと公式の評価問題が、参照する部品のレベルで重なっているという関係である。
 
@@ -90,7 +90,7 @@
 
 - 採点の分母は全問。回答率と「回答分のみの精度」を併記し、評価した item ID を run ごとに保存する。
 
-- seed は 3 本（0, 1, 2）。seed 0 のセルは M3–M5 の既存 run を再利用し、主比較で新規に GPU を使ったのは seed 1–2 のみである。
+- seed は 3 本（0, 1, 2）。seed 0 については条件ごとの個別実験で得た既存の run を再利用し、主比較で新規に GPU を使ったのは seed 1–2 のみである。
 
 == 3.3 条件
 
@@ -120,15 +120,15 @@
 
 == 3.4 パースと失敗分類
 
-VLM の生成文は本研究の共通パーサ（公式実装を参考にした独自scorer）で解釈する。Task 1 では最初の Yes / No を取り、Task 2 では「ANSWER: X」の形式を優先し、なければ末尾の単独文字が A–D の場合に受理する。公式実装の normalize とは細部が異なる（公式は A–Y を受理する等）ため、同一の生成文でも正誤が変わりうる。解釈できない生成は不正解として数える（分母は全問のまま）。M7 では保存済み生成文を次の 5 分類に分けた: no\_letter（文字なし）、letter\_out\_of\_range（A–D 外の単独文字）、multiple\_letters（複数の候補文字）、parsed\_but\_wrong（解釈できたが不正解）、parsed\_correct（解釈できて正解）。
+VLM の生成文は本研究の共通パーサ（公式実装を参考にした独自scorer）で解釈する。Task 1 では最初の Yes / No を取り、Task 2 では「ANSWER: X」の形式を優先し、なければ末尾の単独文字が A–D の場合に受理する。公式実装の normalize とは細部が異なる（公式は A–Y を受理する等）ため、同一の生成文でも正誤が変わりうる。解釈できない生成は不正解として数える（分母は全問のまま）。保存済み生成文は次の 5 分類に分けた: no\_letter（文字なし）、letter\_out\_of\_range（A–D 外の単独文字）、multiple\_letters（複数の候補文字）、parsed\_but\_wrong（解釈できたが不正解）、parsed\_correct（解釈できて正解）。
 
 == 3.5 コスト計測
 
-全 run（特徴抽出・学習・推論）にコスト記録を付けた: GPU 機種、wall 時間、GPU 時間、ピーク VRAM、バッチサイズ、精度区分、処理件数。主指標は実測 GPU 時間（GPU-h）で、金額換算はレンタル単価に依存するため本文では扱わない。ただし GPU 機種はrun ごとに異なり、工程の計測境界（モデルロードの扱い等）も完全には揃っていないため、GPU 時間は「本研究の記録規約の下での wall 時間の記録」として読み、機種を揃えた厳密な効率比較とは位置づけない。条件の GPU 時間は「その条件の評価一式（学習 + 特徴抽出 + 全タスク評価）」の合計であり、凍結条件のseed 1–2 では 3 seed 共通の union 特徴抽出の全量を各セルに計上する規約とした（M6 記録に明記）。これは実際に消費したGPU 時間の配賦であり、条件間で共有された抽出を seed ごとに重ねて数えている点に注意する。
+全 run（特徴抽出・学習・推論）にコスト記録を付けた: GPU 機種、wall 時間、GPU 時間、ピーク VRAM、バッチサイズ、精度区分、処理件数。主指標は実測 GPU 時間（GPU-h）で、金額換算はレンタル単価に依存するため本文では扱わない。ただし GPU 機種はrun ごとに異なり、工程の計測境界（モデルロードの扱い等）も完全には揃っていないため、GPU 時間は「本研究の記録規約の下での wall 時間の記録」として読み、機種を揃えた厳密な効率比較とは位置づけない。条件の GPU 時間は「その条件の評価一式（学習 + 特徴抽出 + 全タスク評価）」の合計であり、凍結条件のseed 1–2 では 3 seed 共通の union 特徴抽出の全量を各条件に計上する規約とした（実験記録に明記）。これは実際に消費したGPU 時間の配賦であり、条件間で共有された抽出を seed ごとに重ねて数えている点に注意する。
 
 == 3.6 実装と検証
 
-実験コード・設定・manifest は公開予定のリポジトリ（bluecad-cost-benchmark）にあり、各マイルストーンの結果文書（M1–M7）が run の一次記録である。M7 では保存済み予測39 セル（5 条件 × 3 seed、zero-shot は seed 0）について、件数・ID 集合・保存メトリクスの再計算・M6 報告値との一致を検証し、全て一致した。本稿の分析は再推論ではなく、この保存済み予測のみから行った。なお、この検証の対象は予測由来の指標であり、コスト記録や画像内容そのものは含まない。
+実験コード・設定・manifest は公開予定のリポジトリ（bluecad-cost-benchmark）にあり、各段階の結果文書が run の一次記録である。検証では保存済み予測の全 39 項目（5 条件 ×3 タスク × 3 seed、zero-shot は seed 0 のみ）について、件数・ID 集合・保存メトリクスの再計算・主比較の報告値との一致を検証し、全て一致した。本稿の分析は再推論ではなく、この保存済み予測のみから行った。なお、この検証の対象は予測由来の指標であり、コスト記録や画像内容そのものは含まない。
 
 = 4. 結果
 
@@ -148,15 +148,15 @@ VLM の生成文は本研究の共通パーサ（公式実装を参考にした�
     [Qwen ZS（単一ラン）], align(center)[0.176], align(center)[0.653], align(center)[0.632], align(center)[0.334],
     table.hline(stroke: 0.8pt),
   ),
-  caption: [表 1: 主比較（3 seed 平均 ± 標準偏差、accuracy\_all。回答率はTask 2 で Qwen FT 平均 0.806 / Qwen ZS 0.960、他は全て 1.0）],
+  caption: [主比較（3 seed 平均 ± 標準偏差、accuracy\_all。回答率はTask 2 で Qwen FT 平均 0.806 / Qwen ZS 0.960、他は全て 1.0）],
 )
 
-† Qwen FT の Task 2 回答率は 0.806（seed 別 0.781 / 0.780 / 0.858）。GPU-h の seed 0 値について、部分更新と Qwen FT は集計表（main\_table.csv）で空欄のため、M5 / M4 の一次記録の合計（2.198 / 3.222 GPU-h）を用いた。この補完は制限事項にも記す。
+† Qwen FT の Task 2 回答率は 0.806（seed 別 0.781 / 0.780 / 0.858）。GPU-h の seed 0 値について、部分更新と Qwen FT は集計表（main\_table.csv）で空欄のため、部分更新・追加学習それぞれの個別実験の一次記録の合計（2.198 / 3.222 GPU-h）を用いた。この補完は制限事項にも記す。
 
 部分更新は全タスクで最高の平均精度である。seed 間の標準偏差も小さいが、Task 1 では SigLIP 2 凍結（±0.002）が最小である。Qwen FT はTask 1 では部分更新に次ぐ 0.750 を記録するが、Task 2 ではzero-shot（0.334）を下回る 0.230 まで崩れた。凍結条件はTask 2 でも 0.86–0.88 に達し、エンコーダ間の差は Task 1 ではEG2、Task 2 では SigLIP 2 が上回るなどタスク依存である。
 
-#figure[
-  #align(center)[#image("../../results/m7/figures/cost_accuracy.png", width: 100%)]
+#place(top, scope: "parent", float: true)[
+  #align(center)[#image("../../results/m7/figures/cost_accuracy.png", width: 82%)]
   #text(size: 8.5pt)[図 4: 精度 vs 平均 GPU 時間（タスク別、3 seed 平均 ± 標準偏差）。部分更新が左上の効率フロンティアに位置し、Qwen FT は Task 2 で右下に沈む。]
 ]
 
@@ -166,8 +166,8 @@ VLM の生成文は本研究の共通パーサ（公式実装を参考にした�
 
 == 4.3 学習曲線（凍結条件）
 
-#figure[
-  #align(center)[#image("../../results/m7/figures/learning_curves.png", width: 100%)]
+#place(top, scope: "parent", float: true)[
+  #align(center)[#image("../../results/m7/figures/learning_curves.png", width: 82%)]
   #text(size: 8.5pt)[図 5: 凍結条件の学習曲線（学習ペア数 vs 精度、3 seed 平均）。]
 ]
 
@@ -186,7 +186,7 @@ VLM の生成文は本研究の共通パーサ（公式実装を参考にした�
     [ZS], align(center)[0], align(center)[40], align(center)[626], align(center)[334], align(center)[0.348],
     table.hline(stroke: 0.8pt),
   ),
-  caption: [表 2: Qwen Task 2 の失敗分類（1,000 件中、保存済み生成文から）],
+  caption: [Qwen Task 2 の失敗分類（1,000 件中、保存済み生成文から）],
 )
 
 no\_letter と multiple\_letters は全条件・全 seed で 0 件だった。範囲外の文字は "E" のような A–D 外の単独文字である。
@@ -208,7 +208,7 @@ no\_letter と multiple\_letters は全条件・全 seed で 0 件だった。�
     [ZS], align(center)[0], align(center)[0.334], align(center)[332], align(center)[99], align(center)[0.332],
     table.hline(stroke: 0.8pt),
   ),
-  caption: [表 3: Qwen Task 2 の文字ずれ（1,000 件中）],
+  caption: [Qwen Task 2 の文字ずれ（1,000 件中）],
 )
 
 本研究の追加学習条件では、全回答に占める「一文字後ろ」の割合は 73.3% / 77.7% / 59.9% と、[1] の報告よりさらに強く現れた。"E" 回答（219 / 220 / 142 件）は、正解が D のときに一文字後ろへずれた結果と一致する（混同行列はresults/review\_followup/shift\_confusion.csv）。予測文字を一律に 1 つ戻す診断採点（公式スコアではなく診断値）では、精度は 0.733 / 0.777 / 0.599 まで回復する。zero-shot では一文字後ろが 33.2% あるものの、戻し採点は 0.332 と元の0.334 と変わらず、系統的なずれとは言えない。以上から、Task 2 崩壊の主因は幾何的な対応能力の喪失ではなく、ラベル対応の失敗であると結論する。追加学習モデルは候補の選択自体は概ねできているが、文字との対応付けが 1 つずれている。
@@ -231,7 +231,7 @@ Task 1-dim の公式グループ別（seed 0、表 4）では、凍結・部分�
     [Qwen ZS], align(center)[0.590], align(center)[0.674], align(center)[0.708], align(center)[0.684], align(center)[0.568],
     table.hline(stroke: 0.8pt),
   ),
-  caption: [表 4: Task 1-dim グループ別精度（seed 0）],
+  caption: [Task 1-dim グループ別精度（seed 0）],
 )
 
 == 4.7 seed 間のばらつきと外れ値
@@ -240,11 +240,11 @@ SigLIP 2 の Task 1-dim は seed 0（0.670）が seed 1/2（0.707 / 0.701）よ�
 
 == 4.8 学習曲線のフォローアップ
 
-curve セルの保存済み予測を使い、10,000 ペア時点と 20,000ペア時点を item 単位で比べた。Task 2 の伸びは、10,000 時点でhead の上位 2 候補のスコア差（margin）が小さい半分の item にほぼ集中する: 低 margin 側では直した 38–50 件・壊れた16–35 件が動いたのに対し、高 margin 側では直した 0–5 件・壊れた 0–4 件しか動いていない。確信のある item は 10,000ペアで既に安定しており、追加データは境界付近を押し上げている。Task 1 は入れ替わりが激しい割に純増が小さく、SigLIP 2 のseed 0 では純減（直した 69 / 壊した 84、曲線の 0.740 → 0.725に対応）も見られた。
+学習曲線用の run の保存済み予測を使い、10,000 ペア時点と 20,000ペア時点を item 単位で比べた。Task 2 の伸びは、10,000 時点でhead の上位 2 候補のスコア差（margin）が小さい半分の item にほぼ集中する: 低 margin 側では直した 38–50 件・壊れた16–35 件が動いたのに対し、高 margin 側では直した 0–5 件・壊れた 0–4 件しか動いていない。確信のある item は 10,000ペアで既に安定しており、追加データは境界付近を押し上げている。Task 1 は入れ替わりが激しい割に純増が小さく、SigLIP 2 のseed 0 では純減（直した 69 / 壊した 84、曲線の 0.740 → 0.725に対応）も見られた。
 
 == 4.9 学習データと評価問題の重なり（層別精度）
 
-3.1 節で開示した部品の重なりについて、各 item を「学習manifest の部品を参照する（train 層）」「検証 manifest のみ（val 層）」「どちらも参照しない（clean 層）」に分け、全条件の精度を層別に再集計した。全 39 セルの全体精度は M6 報告値と完全一致した（詳細は results/review\_followup/overlap\_strata.csv）。
+3.1 節で開示した部品の重なりについて、各 item を「学習manifest の部品を参照する（train 層）」「検証 manifest のみ（val 層）」「どちらも参照しない（clean 層）」に分け、全条件の精度を層別に再集計した。全 39 項目の全体精度は主比較の報告値と完全一致した（詳細は results/review\_followup/overlap\_strata.csv）。
 
 要点は 3 つある。第一に、エンコーダ条件では train 層の精度がclean 層を上回ることはなく（Task 1 の 3 seed 平均で SigLIP 2 0.680 vs 0.740、EG2 0.663 vs 0.756、部分更新 0.735 vs 0.777）、重なりが凍結・部分更新の数字を持ち上げた形跡はない。clean 層だけでも部分更新が全タスクで最良である。第二に、Qwen 追加学習は対照的で、Task 1 の train 層では 0.93–0.98 に達する一方、clean 層では 0.718（全体 0.750）まで下がる。学習したペアそのもの、あるいは同じ部品のペアへの接触がTask 1 の見かけを押し上げており、未見部品だけでの比較ではQwen FT は EG2 凍結（clean 0.756）も下回る。第三に、Task 2ではどの条件でも層間の差は小さく（部分更新 train 0.952 /clean 0.949）、4.5 節の文字ずれという主因の説明と整合する。val 層は件数が少なく（Task 1 系 16 件、Task 2 34–44 件）、解釈は留保する。
 
@@ -266,13 +266,13 @@ curve セルの保存済み予測を使い、10,000 ペア時点と 20,000ペア
 
 - GPU 機種は run ごとに異なる（RTX 4090、RTX PRO4000 / 4500）。GPU 時間は機種差と計測境界の差を含むため、効率の厳密比較には機種を揃えた再測が必要である。
 
-- M5（部分更新 seed 0）の工程別 GPU 時間の合計（約 2.20GPU-h）と、当時記録した pod 実働（約 1.85 時間）が整合しない。コスト台帳（ボリューム側 results/costs.jsonl）には時刻・pod の識別情報が無く、原因は未解消である。部分更新の平均 GPU 時間はこの不確実さを含む。
+- 部分更新 seed 0 の工程別 GPU 時間の合計（約 2.20GPU-h）と、当時記録した実行環境の実働時間（約 1.85 時間）が整合しない。コスト台帳（results/costs.jsonl）には時刻・実行環境の識別情報が無く、原因は未解消である。部分更新の平均 GPU 時間はこの不確実さを含む。
 
 - Qwen の評価入力の実サイズ（grid / token 数）は未記録で、[1] の記す 512 × 512 と一致していたかは確認できない。
 
 - 本研究の scorer は公式実装と細部が異なり、同じ生成文でも正誤が変わりうる（3.4 節）。
 
-- 集計表 main\_table.csv の seed 0 GPU 時間（部分更新・Qwen FT）が空欄であり、4.1 節の平均は M4 / M5 の一次記録で補完した。自動集計スクリプトはこの欠落を検出してincomplete\_costs を返す。
+- 集計表 main\_table.csv の seed 0 GPU 時間（部分更新・Qwen FT）が空欄であり、4.1 節の平均は個別実験の一次記録で補完した。自動集計スクリプトはこの欠落を検出してincomplete\_costs を返す。
 
 - cumulative\_cost.csv の列名と中身に不整合があり（実行 ID がGPU 時間の列名の下に入っている）、累積費用の図は作成できなかった。
 
@@ -300,9 +300,9 @@ curve セルの保存済み予測を使い、10,000 ペア時点と 20,000ペア
 
 [4] M. Tschannen et al. "SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features." 2025. arXiv:2502.14786.
 
-[5] EmbeddingGemma 2 model card, Google.（モデルカードの正式な書誌情報は TODO: 投稿前に確認）
+[5] H. Schechter Vera et al. "EmbeddingGemma 2: Unified and Efficient Multimodal Representations." arXiv:2610.37364, 2026.
 
-[6] Qwen3-VL model card / technical report, Qwen Team.（正式な書誌情報は TODO: 投稿前に確認）
+[6] S. Bai et al. "Qwen3-VL Technical Report." arXiv:2511.21631, 2025.
 
 = 付録 A: seed 別精度（accuracy\_all）
 
@@ -312,25 +312,25 @@ curve セルの保存済み予測を使い、10,000 ペア時点と 20,000ペア
     [*条件*], align(center)[*タスク*], align(center)[*seed 0*], align(center)[*seed 1*], align(center)[*seed 2*], align(center)[*GPU-h (s0/s1/s2)*],
     table.hline(stroke: 0.4pt),
     [SigLIP 2 凍結], align(center)[Task 1], align(center)[0.725], align(center)[0.728], align(center)[0.728], align(center)[0.165 / 0.449 / 0.449],
-    [], align(center)[Task 1-dim], align(center)[0.670], align(center)[0.707], align(center)[0.701], align(center)[（同左）],
-    [], align(center)[Task 2], align(center)[0.872], align(center)[0.885], align(center)[0.883], align(center)[（同左）],
+    [], align(center)[Task 1-dim], align(center)[0.670], align(center)[0.707], align(center)[0.701], align(center)[（同上）],
+    [], align(center)[Task 2], align(center)[0.872], align(center)[0.885], align(center)[0.883], align(center)[（同上）],
     [EG2 凍結], align(center)[Task 1], align(center)[0.740], align(center)[0.731], align(center)[0.739], align(center)[0.506 / 1.429 / 1.429],
-    [], align(center)[Task 1-dim], align(center)[0.664], align(center)[0.673], align(center)[0.677], align(center)[（同左）],
-    [], align(center)[Task 2], align(center)[0.853], align(center)[0.872], align(center)[0.852], align(center)[（同左）],
+    [], align(center)[Task 1-dim], align(center)[0.664], align(center)[0.673], align(center)[0.677], align(center)[（同上）],
+    [], align(center)[Task 2], align(center)[0.853], align(center)[0.872], align(center)[0.852], align(center)[（同上）],
     [EG2 部分更新], align(center)[Task 1], align(center)[0.763], align(center)[0.766], align(center)[0.769], align(center)[2.198\* / 1.610 / 1.641],
-    [], align(center)[Task 1-dim], align(center)[0.760], align(center)[0.757], align(center)[0.760], align(center)[（同左）],
-    [], align(center)[Task 2], align(center)[0.954], align(center)[0.946], align(center)[0.951], align(center)[（同左）],
+    [], align(center)[Task 1-dim], align(center)[0.760], align(center)[0.757], align(center)[0.760], align(center)[（同上）],
+    [], align(center)[Task 2], align(center)[0.954], align(center)[0.946], align(center)[0.951], align(center)[（同上）],
     [Qwen FT], align(center)[Task 1], align(center)[0.748], align(center)[0.748], align(center)[0.755], align(center)[3.222\* / 5.016 / 4.908],
-    [], align(center)[Task 1-dim], align(center)[0.675], align(center)[0.719], align(center)[0.725], align(center)[（同左）],
-    [], align(center)[Task 2], align(center)[0.195], align(center)[0.189], align(center)[0.305], align(center)[（同左）],
+    [], align(center)[Task 1-dim], align(center)[0.675], align(center)[0.719], align(center)[0.725], align(center)[（同上）],
+    [], align(center)[Task 2], align(center)[0.195], align(center)[0.189], align(center)[0.305], align(center)[（同上）],
     [Qwen ZS], align(center)[Task 1], align(center)[0.653], align(center)[—], align(center)[—], align(center)[合計 0.176],
-    [], align(center)[Task 1-dim], align(center)[0.632], align(center)[—], align(center)[—], align(center)[（同左）],
-    [], align(center)[Task 2], align(center)[0.334], align(center)[—], align(center)[—], align(center)[（同左）],
+    [], align(center)[Task 1-dim], align(center)[0.632], align(center)[—], align(center)[—], align(center)[（同上）],
+    [], align(center)[Task 2], align(center)[0.334], align(center)[—], align(center)[—], align(center)[（同上）],
     table.hline(stroke: 0.8pt),
   ),
 )
 
-\* seed 0 の GPU-h は M5 / M4 一次記録の合計（集計表では空欄）。Qwen FT の Task 2 回答率は 0.781 / 0.780 / 0.858、ZS は 0.96、他は全て 1.0。回答分のみの精度（accuracy\_answered）はTask 2 の Qwen FT で seed 別 0.250 / 0.242 / 0.355、ZS で0.348 である。回答分のみの macro-F1 平均は、SigLIP 2 凍結0.726 / 0.684 / 0.880、EG2 凍結 0.734 / 0.671 / 0.859、部分更新 0.765 / 0.759 / 0.950、Qwen FT 0.743 / 0.692 / 0.276、Qwen ZS 0.647 / 0.630 / 0.297（Task 1 / 1-dim / 2 の順）。
+\* seed 0 の GPU-h は部分更新・追加学習の個別実験の一次記録の合計（集計表では空欄）。Qwen FT の Task 2 回答率は 0.781 / 0.780 / 0.858、ZS は 0.96、他は全て 1.0。回答分のみの精度（accuracy\_answered）はTask 2 の Qwen FT で seed 別 0.250 / 0.242 / 0.355、ZS で0.348 である。回答分のみの macro-F1 平均は、SigLIP 2 凍結0.726 / 0.684 / 0.880、EG2 凍結 0.734 / 0.671 / 0.859、部分更新 0.765 / 0.759 / 0.950、Qwen FT 0.743 / 0.692 / 0.276、Qwen ZS 0.647 / 0.630 / 0.297（Task 1 / 1-dim / 2 の順）。
 
 = 付録 B: 失敗分類の全数値
 
@@ -360,12 +360,12 @@ curve セルの保存済み予測を使い、10,000 ペア時点と 20,000ペア
 
 = 付録 D: 再現性チェックリスト
 
-- モデル revision: SigLIP 2 = 75de2d5…（一次記録 M3 は7 桁まで。完全なハッシュは未確認）、EmbeddingGemma 2 =f9972ac22e696a105c482202646979e33e4b5a1e、Qwen3-VL 8BInstruct = 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b。
+- モデル revision: SigLIP 2 =75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2、EmbeddingGemma 2 =f9972ac22e696a105c482202646979e33e4b5a1e、Qwen3-VL 8B-Instruct =0c351dd01ed87e9c1b53cbc748cba10e6187ff3b。
 
-- 学習ペア manifest は seed ごとに固定され、ハッシュはリポジトリの manifests/ に記録。
+- 学習ペア manifest は seed ごとに固定される。repo に含まれるmanifest（seed 0 の学習 20,000 ペア、検証 2,000 ペア、画像一覧）のハッシュは manifests/SHA256SUMS.txt に記録した。seed 1/2 の学習manifest は repo に含まれず、scripts/build\_seed\_manifests.py でデータから再生成する。
 
-- 全 run のコスト記録はボリューム側 results/costs.jsonl が完全な台帳で、要約は各 M 文書にある（ローカル repo のresults/cost\_log.jsonl は検証用ダミー 1 件のみ）。
+- 全 run のコスト記録の完全な台帳は results/costs.jsonl に集約していたが、保存先の削除により台帳は失われた。要約は各段階の結果文書にある（ローカル repo のresults/cost\_log.jsonl は検証用ダミー 1 件のみ）。
 
 - 分析コード: scripts/verify\_m7.py、scripts/analyze\_m7.py、scripts/cost\_reading\_m7.py、scripts/analyze\_review\_followup.py（単体テスト 38 件、1 件 skip）。
 
-- 本稿の検証: 保存済み予測 39 セルの再計算が M6 報告値と完全一致（docs/M7\_RESULTS.md）。
+- 本稿の検証: 保存済み予測の全 39 項目の再計算が主比較の報告値と完全一致（詳細はリポジトリの検証結果文書に記録）。

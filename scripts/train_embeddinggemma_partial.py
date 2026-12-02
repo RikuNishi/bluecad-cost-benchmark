@@ -6,6 +6,12 @@ lr 1e-5 would round most updates away (BF16 ulp at typical weight scales
 exceeds the per-step update), silently freezing the encoder. Final
 features are extracted later in BF16 (as in M3) from the saved encoder.
 Effective batch is 32 pairs via micro-batch x gradient accumulation.
+
+Note (2026-12-01, review Phase 3): the pair-order shuffle in train_steps
+now follows --seed. Every run before this fix (all of M5 and M6) shuffled
+the pair order with a fixed Random(0) regardless of --seed; the pair
+manifests themselves and the torch/random seeds were per-seed as recorded
+in each run_config.json.
 """
 import argparse
 import json
@@ -67,10 +73,15 @@ def print_structure(model, blocks, extra):
     print('Image projections/pooling:', [(n, sum(p.numel() for p in m.parameters())) for n, m in extra.items()], flush=True)
 
 
-def train_steps(model, head, optimizer, scheduler, pairs, index, torch, micro_pairs, accum, max_steps=None):
-    """Run optimizer steps over (drawing, render, label) pairs; returns step count."""
+def train_steps(model, head, optimizer, scheduler, pairs, index, torch, micro_pairs, accum, max_steps=None, seed=0):
+    """Run optimizer steps over (drawing, render, label) pairs; returns step count.
+
+    The pair order is shuffled with Random(seed), where seed is the run's
+    --seed. Before 2026-12-01 this was a fixed Random(0) for every run, so
+    the M5/M6 runs all used the seed-0 pair order (see module docstring).
+    """
     order = list(range(len(pairs)))
-    random.Random(0).shuffle(order)
+    random.Random(seed).shuffle(order)
     total = math.ceil(len(order) / (micro_pairs * accum))
     if max_steps is not None:
         total = min(total, max_steps)
@@ -197,7 +208,7 @@ def main():
         torch.cuda.reset_peak_memory_stats()
         torch.cuda.synchronize()
         started = time.perf_counter()
-        train_steps(model, head, optimizer, scheduler, train, index, torch, MICRO_PAIRS, ACCUM, max_steps=total)
+        train_steps(model, head, optimizer, scheduler, train, index, torch, MICRO_PAIRS, ACCUM, max_steps=total, seed=args.seed)
         torch.cuda.synchronize()
         result = {'scope': scope, 'trainable_parameters': count,
                   'peak_vram_gb': torch.cuda.max_memory_allocated() / 1e9,
@@ -219,7 +230,7 @@ def main():
                     batch_size=MICRO_PAIRS * ACCUM, precision='bf16-autocast/fp32-master',
                     notes=f'revision={revision}; scope={scope}; micro_pairs={MICRO_PAIRS}; accum={ACCUM}; scaffold head diagnostic only'):
         model.train()
-        train_steps(model, head, optimizer, scheduler, train, index, torch, MICRO_PAIRS, ACCUM)
+        train_steps(model, head, optimizer, scheduler, train, index, torch, MICRO_PAIRS, ACCUM, seed=args.seed)
         model.eval()
         head.eval()
         scores = []

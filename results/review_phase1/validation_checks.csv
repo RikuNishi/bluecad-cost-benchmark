@@ -1,0 +1,65 @@
+check,scope,metric,recomputed,reference,reference_source,status
+confusion_total,qwen3vl8b_ft seed 0,n_items,1000,1000,shift_confusion.csv row sums,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 0,exact_correct,195,195,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 0,one_past,733,733,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 0,shifted_back_correct,733,733,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 0,accuracy_all,0.195,0.195,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 0,shifted_back_accuracy_all,0.733,0.733,results/review_followup/shift_task2.csv,ok
+review_followup_document_check,qwen3vl8b_ft seed 0,one_past_share,0.733,0.733,docs/REVIEW_FOLLOWUP.md section 1,ok
+review_followup_document_check,qwen3vl8b_ft seed 0,shifted_back_accuracy,0.733,0.733,docs/REVIEW_FOLLOWUP.md section 1,ok
+confusion_total,qwen3vl8b_ft seed 1,n_items,1000,1000,shift_confusion.csv row sums,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 1,exact_correct,189,189,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 1,one_past,777,777,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 1,shifted_back_correct,777,777,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 1,accuracy_all,0.189,0.189,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 1,shifted_back_accuracy_all,0.777,0.777,results/review_followup/shift_task2.csv,ok
+review_followup_document_check,qwen3vl8b_ft seed 1,one_past_share,0.777,0.777,docs/REVIEW_FOLLOWUP.md section 1,ok
+review_followup_document_check,qwen3vl8b_ft seed 1,shifted_back_accuracy,0.777,0.777,docs/REVIEW_FOLLOWUP.md section 1,ok
+confusion_total,qwen3vl8b_ft seed 2,n_items,1000,1000,shift_confusion.csv row sums,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 2,exact_correct,305,305,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 2,one_past,599,599,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 2,shifted_back_correct,599,599,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 2,accuracy_all,0.305,0.305,results/review_followup/shift_task2.csv,ok
+shift_task2_cross_check,qwen3vl8b_ft seed 2,shifted_back_accuracy_all,0.599,0.599,results/review_followup/shift_task2.csv,ok
+review_followup_document_check,qwen3vl8b_ft seed 2,one_past_share,0.599,0.599,docs/REVIEW_FOLLOWUP.md section 1,ok
+review_followup_document_check,qwen3vl8b_ft seed 2,shifted_back_accuracy,0.599,0.599,docs/REVIEW_FOLLOWUP.md section 1,ok
+overlap_strata_sum,task1 embeddinggemma2 seed 0,train+val+clean n/correct vs overall,1000/740,1000/740,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 embeddinggemma2 seed 1,train+val+clean n/correct vs overall,1000/731,1000/731,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 embeddinggemma2 seed 2,train+val+clean n/correct vs overall,1000/739,1000/739,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 embeddinggemma2_partial seed 0,train+val+clean n/correct vs overall,1000/763,1000/763,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 embeddinggemma2_partial seed 1,train+val+clean n/correct vs overall,1000/766,1000/766,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 embeddinggemma2_partial seed 2,train+val+clean n/correct vs overall,1000/769,1000/769,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 qwen3vl8b_ft seed 0,train+val+clean n/correct vs overall,1000/748,1000/748,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 qwen3vl8b_ft seed 1,train+val+clean n/correct vs overall,1000/748,1000/748,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 qwen3vl8b_ft seed 2,train+val+clean n/correct vs overall,1000/755,1000/755,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 qwen3vl8b_zs seed 0,train+val+clean n/correct vs overall,1000/653,1000/653,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 siglip2 seed 0,train+val+clean n/correct vs overall,1000/725,1000/725,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 siglip2 seed 1,train+val+clean n/correct vs overall,1000/728,1000/728,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1 siglip2 seed 2,train+val+clean n/correct vs overall,1000/728,1000/728,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim embeddinggemma2 seed 0,train+val+clean n/correct vs overall,1000/664,1000/664,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim embeddinggemma2 seed 1,train+val+clean n/correct vs overall,1000/673,1000/673,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim embeddinggemma2 seed 2,train+val+clean n/correct vs overall,1000/677,1000/677,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim embeddinggemma2_partial seed 0,train+val+clean n/correct vs overall,1000/760,1000/760,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim embeddinggemma2_partial seed 1,train+val+clean n/correct vs overall,1000/757,1000/757,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim embeddinggemma2_partial seed 2,train+val+clean n/correct vs overall,1000/760,1000/760,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim qwen3vl8b_ft seed 0,train+val+clean n/correct vs overall,1000/675,1000/675,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim qwen3vl8b_ft seed 1,train+val+clean n/correct vs overall,1000/719,1000/719,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim qwen3vl8b_ft seed 2,train+val+clean n/correct vs overall,1000/725,1000/725,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim qwen3vl8b_zs seed 0,train+val+clean n/correct vs overall,1000/632,1000/632,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim siglip2 seed 0,train+val+clean n/correct vs overall,1000/670,1000/670,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim siglip2 seed 1,train+val+clean n/correct vs overall,1000/707,1000/707,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task1_dim siglip2 seed 2,train+val+clean n/correct vs overall,1000/701,1000/701,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 embeddinggemma2 seed 0,train+val+clean n/correct vs overall,1000/853,1000/853,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 embeddinggemma2 seed 1,train+val+clean n/correct vs overall,1000/872,1000/872,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 embeddinggemma2 seed 2,train+val+clean n/correct vs overall,1000/852,1000/852,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 embeddinggemma2_partial seed 0,train+val+clean n/correct vs overall,1000/954,1000/954,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 embeddinggemma2_partial seed 1,train+val+clean n/correct vs overall,1000/946,1000/946,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 embeddinggemma2_partial seed 2,train+val+clean n/correct vs overall,1000/951,1000/951,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 qwen3vl8b_ft seed 0,train+val+clean n/correct vs overall,1000/195,1000/195,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 qwen3vl8b_ft seed 1,train+val+clean n/correct vs overall,1000/189,1000/189,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 qwen3vl8b_ft seed 2,train+val+clean n/correct vs overall,1000/305,1000/305,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 qwen3vl8b_zs seed 0,train+val+clean n/correct vs overall,1000/334,1000/334,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 siglip2 seed 0,train+val+clean n/correct vs overall,1000/872,1000/872,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 siglip2 seed 1,train+val+clean n/correct vs overall,1000/885,1000/885,results/review_followup/overlap_strata.csv,ok
+overlap_strata_sum,task2 siglip2 seed 2,train+val+clean n/correct vs overall,1000/883,1000/883,results/review_followup/overlap_strata.csv,ok
+mcnemar_input_schema,embeddinggemma2_partial vs embeddinggemma2,pairwise fixed/broken columns,absent,fixed and broken required,results/m7/error_overlap.csv header,not_computable

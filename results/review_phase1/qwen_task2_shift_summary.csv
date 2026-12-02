@@ -1,0 +1,5 @@
+condition,seed,n_items,exact_n,exact_share,one_past_n,one_past_share,one_before_n,one_before_share,other_n,other_share,shifted_back_correct,shifted_back_accuracy
+qwen3vl8b_ft,0,1000,195,0.195,733,0.733,24,0.024,72,0.072,733,0.733
+qwen3vl8b_ft,1,1000,189,0.189,777,0.777,12,0.012,34,0.034,777,0.777
+qwen3vl8b_ft,2,1000,305,0.305,599,0.599,20,0.02,96,0.096,599,0.599
+qwen3vl8b_ft,mean_3seeds,1000.0,229.666667,0.229667,703.0,0.703,18.666667,0.018667,67.333333,0.067333,703.0,0.703
