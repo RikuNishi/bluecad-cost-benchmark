@@ -12,6 +12,14 @@ now follows --seed. Every run before this fix (all of M5 and M6) shuffled
 the pair order with a fixed Random(0) regardless of --seed; the pair
 manifests themselves and the torch/random seeds were per-seed as recorded
 in each run_config.json.
+
+Phase 4-1 adds --loss infonce (default bce keeps the M5 behaviour): the
+encoder is then trained with an InfoNCE loss over the pair embeddings
+instead of the scaffold head's BCE. The torch computation mirrors the
+CPU reference in bluecad_cost.contrastive (normalized embeddings, logits
+(d @ r.T) / temperature, mean cross-entropy over the positive anchors of
+each micro-batch). The scaffold head is not trained in this mode; the
+validation diagnostic uses cosine similarity instead.
 """
 import argparse
 import json
@@ -73,13 +81,24 @@ def print_structure(model, blocks, extra):
     print('Image projections/pooling:', [(n, sum(p.numel() for p in m.parameters())) for n, m in extra.items()], flush=True)
 
 
-def train_steps(model, head, optimizer, scheduler, pairs, index, torch, micro_pairs, accum, max_steps=None, seed=0):
+def train_steps(model, head, optimizer, scheduler, pairs, index, torch, micro_pairs, accum, max_steps=None, seed=0,
+               loss_kind='bce', temperature=0.07):
     """Run optimizer steps over (drawing, render, label) pairs; returns step count.
 
     The pair order is shuffled with Random(seed), where seed is the run's
     --seed. Before 2026-12-01 this was a fixed Random(0) for every run, so
     the M5/M6 runs all used the seed-0 pair order (see module docstring).
+
+    loss_kind='bce' is the M5 behaviour (scaffold-head BCE). 'infonce'
+    drops the head and applies the InfoNCE loss of
+    bluecad_cost.contrastive to the normalized pair embeddings; the
+    candidate pool is the micro-batch, so gradient accumulation does not
+    widen it.
     """
+    if loss_kind not in ('bce', 'infonce'):
+        raise ValueError(f'Unknown loss: {loss_kind}')
+    if loss_kind == 'infonce' and temperature <= 0:
+        raise ValueError('temperature must be positive')
     order = list(range(len(pairs)))
     random.Random(seed).shuffle(order)
     total = math.ceil(len(order) / (micro_pairs * accum))
@@ -97,9 +116,19 @@ def train_steps(model, head, optimizer, scheduler, pairs, index, torch, micro_pa
                 break
             d, r, labels = pair_batch(batch, index)
             emb = forward_images(model, d + r, torch)
-            logits = head(pair_features(emb[:len(d)], emb[len(d):])).flatten()
-            loss = torch.nn.functional.binary_cross_entropy_with_logits(
-                logits, torch.tensor(labels, device='cuda', dtype=torch.float32)) / accum
+            emb_d, emb_r = emb[:len(d)], emb[len(d):]
+            if loss_kind == 'infonce':
+                logits = (emb_d @ emb_r.T) / temperature
+                anchors = [i for i, y in enumerate(labels) if y == 1]
+                if anchors:
+                    idx = torch.tensor(anchors, device='cuda')
+                    loss = torch.nn.functional.cross_entropy(logits[idx], idx) / accum
+                else:
+                    loss = logits.sum() * 0.0 / accum
+            else:
+                logits = head(pair_features(emb_d, emb_r)).flatten()
+                loss = torch.nn.functional.binary_cross_entropy_with_logits(
+                    logits, torch.tensor(labels, device='cuda', dtype=torch.float32)) / accum
             loss.backward()
             loss_sum += loss.item()
         optimizer.step()
@@ -116,10 +145,11 @@ def make_optimizer(model, head, total_steps, torch):
     # in M3 head training). A single 1e-5 group left the head near its
     # init for hundreds of steps (loss pinned at ln 2) and starved the
     # encoder of gradient signal -- caught in the first full-run attempt.
-    optimizer = torch.optim.AdamW(
-        [{'params': [p for p in model.parameters() if p.requires_grad], 'lr': 1e-5},
-         {'params': list(head.parameters()), 'lr': 1e-3}],
-        weight_decay=0.0)
+    # head=None (InfoNCE mode) leaves only the encoder group.
+    groups = [{'params': [p for p in model.parameters() if p.requires_grad], 'lr': 1e-5}]
+    if head is not None:
+        groups.append({'params': list(head.parameters()), 'lr': 1e-3})
+    optimizer = torch.optim.AdamW(groups, weight_decay=0.0)
     warmup = math.ceil(total_steps * .03)
 
     def lr_factor(step):
@@ -139,6 +169,10 @@ def main():
     p.add_argument('--cost-log', type=Path, default=Path('results/costs.jsonl'))
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--scope')
+    p.add_argument('--loss', choices=('bce', 'infonce'), default='bce',
+                   help='Training loss for the encoder update (Phase 4-1); bce is the M5 behaviour')
+    p.add_argument('--temperature', type=float, default=0.07,
+                   help='InfoNCE temperature (only used with --loss infonce)')
     modes = p.add_mutually_exclusive_group()
     modes.add_argument('--probe', action='store_true')
     modes.add_argument('--probe-one', metavar='SCOPE')
@@ -150,6 +184,8 @@ def main():
         p.error('--scope is required for training')
     if args.check_consistency is not None and args.check_consistency < 1:
         p.error('--check-consistency must be positive')
+    if args.temperature <= 0:
+        p.error('--temperature must be positive')
     import torch
     from PIL import Image
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
@@ -222,24 +258,35 @@ def main():
     scope = args.scope
     count = select_scope(model, scope, blocks, extra)
     print(f'Scope {scope}: trainable encoder parameters={count}', flush=True)
-    head = torch.nn.Linear(768 * 4, 1, device='cuda')
+    infonce = args.loss == 'infonce'
+    head = None if infonce else torch.nn.Linear(768 * 4, 1, device='cuda')
     total = math.ceil(len(train) / (MICRO_PAIRS * ACCUM))
     optimizer, scheduler = make_optimizer(model, head, total, torch)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     with record_run(args.cost_log, kind='eg2_partial_train', model_id=MODEL, items=len(train), seed=args.seed,
                     batch_size=MICRO_PAIRS * ACCUM, precision='bf16-autocast/fp32-master',
-                    notes=f'revision={revision}; scope={scope}; micro_pairs={MICRO_PAIRS}; accum={ACCUM}; scaffold head diagnostic only'):
+                    notes=f'revision={revision}; scope={scope}; micro_pairs={MICRO_PAIRS}; accum={ACCUM}; '
+                          f'loss={args.loss}; temperature={args.temperature}; scaffold head diagnostic only'):
         model.train()
-        train_steps(model, head, optimizer, scheduler, train, index, torch, MICRO_PAIRS, ACCUM, seed=args.seed)
+        train_steps(model, head, optimizer, scheduler, train, index, torch, MICRO_PAIRS, ACCUM, seed=args.seed,
+                    loss_kind=args.loss, temperature=args.temperature)
         model.eval()
-        head.eval()
+        if head is not None:
+            head.eval()
         scores = []
         labels_all = []
         with torch.no_grad():
             for start in range(0, len(val), 32):
                 d, r, labels = pair_batch(val[start:start + 32], index)
                 emb = forward_images(model, d + r, torch)
-                scores.extend(torch.sigmoid(head(pair_features(emb[:len(d)], emb[len(d):]))).flatten().cpu().tolist())
+                emb_d, emb_r = emb[:len(d)], emb[len(d):]
+                if infonce:
+                    # No scaffold head in InfoNCE mode; the diagnostic
+                    # score is the pair cosine similarity itself.
+                    batch_scores = (emb_d * emb_r).sum(dim=-1)
+                else:
+                    batch_scores = torch.sigmoid(head(pair_features(emb_d, emb_r))).flatten()
+                scores.extend(batch_scores.cpu().tolist())
                 labels_all.extend(labels)
         threshold = best_threshold(scores, labels_all)
 
@@ -248,14 +295,17 @@ def main():
 
         diagnostic = {'threshold_0.5_accuracy': accuracy(.5), 'val_tuned_threshold': threshold,
                       'val_tuned_accuracy': accuracy(threshold),
-                      'threshold_policy': 'validation labels maximize accuracy', 'diagnostic_only': True}
+                      'threshold_policy': 'validation labels maximize accuracy', 'diagnostic_only': True,
+                      'score': 'cosine similarity (no scaffold head)' if infonce else 'scaffold head probability'}
         print(f'Scaffold diagnostic: {diagnostic}', flush=True)
         encoder = args.out_dir / 'encoder'
         model.save(str(encoder))
         (encoder / 'm5_provenance.json').write_text(json.dumps({'model_id': MODEL, 'resolved_revision': revision}) + '\n')
         config = {'model_id': MODEL, 'resolved_revision': revision, 'scope': scope,
                   'trainable_parameters': count, 'trainable_projection_modules': list(extra),
-                  'encoder_lr': 1e-5, 'head_lr': 1e-3, 'weight_decay': 0.0, 'schedule': 'cosine', 'warmup_ratio': .03,
+                  'loss': args.loss, 'temperature': args.temperature if infonce else None,
+                  'encoder_lr': 1e-5, 'head_lr': None if infonce else 1e-3, 'weight_decay': 0.0,
+                  'schedule': 'cosine', 'warmup_ratio': .03,
                   'batch_size_pairs': MICRO_PAIRS * ACCUM, 'micro_batch_pairs': MICRO_PAIRS,
                   'grad_accum': ACCUM, 'epochs': 1, 'seed': args.seed,
                   'precision': 'bf16-autocast/fp32-master', 'scaffold_validation': diagnostic}

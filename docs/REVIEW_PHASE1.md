@@ -87,6 +87,12 @@ exact と一文字後ろの合計は seed 0 / 1 / 2 でそれぞれ 92.8% / 96.6
 できない。`results/review_phase1/mcnemar_partial_vs_frozen.csv` には、
 数値を作らず、全行を `not_computable` として理由を記録した。
 
+（2026-12-02 追記）部分更新 vs 凍結の上記記録はそのまま未計算である。
+一方、凍結2条件間（SigLIP 2 vs EG2、seed 0）の McNemar は、再生成した
+item 単位の予測から計算できた。結果は `results/regen_frozen/mcnemar_frozen.csv`
+と `docs/REGEN_PHASE1.md` §5 にある。部分更新との比較は部分更新の
+再生成後に行う。
+
 ## 3. 重複分析：集計値で言える範囲と限界
 
 `results/review_followup/overlap_strata.csv` から、train 層と clean 層の
@@ -120,6 +126,15 @@ stratum × ラベル別の `n / correct` がない。そのため次は算出で
 どちらに由来するか」および「真のリーク効果の有無」は、現在の集計CSV
 だけでは確定できない。項目ごとの可否と不足情報は
 `results/review_phase1/overlap_reweighting_feasibility.csv` に記録した。
+
+（2026-12-02 追記）凍結2条件（seed 0）については、再生成した item 単位
+の予測から交絡除去の再分析を実施した。結果は
+`results/regen_frozen/deconfounded.csv` と `docs/REGEN_PHASE1.md` §4
+にある。重要な前提として、Task 1 / 1-dim の train_overlap 層は全件が
+負例（正例は全て clean 層）であり、上記の pooled な train − clean は
+ラベル混合比の交絡を含む。負例のみの比較では凍結条件に系統的な
+train 層優位は認められなかった。Qwen 条件と他 seed については
+未実施のままである。
 
 ## 4. 検証
 

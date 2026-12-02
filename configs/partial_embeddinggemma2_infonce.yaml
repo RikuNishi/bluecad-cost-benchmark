@@ -1,0 +1,24 @@
+# Phase 4-1 variant of partial_embeddinggemma2.yaml: identical conditions
+# to M5 except the training loss. There is no official partial-update
+# recipe; the loss change is the review follow-up's comparison axis.
+model:
+  id: google/embeddinggemma-2
+  mode: partial_finetune
+  precision: bf16-autocast/fp32-master
+  trainable_scope: last_k:0.model.vision_tower.encoder.layers:2
+classifier:
+  type: common_head
+  trained_on: train_pairs_20000
+training:
+  loss: infonce  # only difference from configs/partial_embeddinggemma2.yaml (bce)
+  temperature: 0.07
+  optimizer: AdamW
+  lr: 0.00001  # encoder parameter group; no scaffold head group in this mode
+  weight_decay: 0.0
+  schedule: cosine
+  warmup_ratio: 0.03
+  batch_size: 32  # effective pairs per optimizer step
+  micro_batch_pairs: 8  # InfoNCE candidate pool is the micro-batch
+  grad_accum: 4
+  epochs: 1
+  seed: 0

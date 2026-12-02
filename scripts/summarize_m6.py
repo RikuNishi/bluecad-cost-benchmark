@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
-"""Assemble measured M6 tables. Missing or unattributed costs remain blank."""
+"""Assemble measured M6 tables. Missing or unattributed costs remain blank.
+
+Ledger records that cannot be attributed to a scope (via the scoped cost
+files under results/m6/costs/ or the legacy mapping) are reported on
+stderr: they never vanish silently. This was the root cause of the blank
+seed-0 GPU-hour cells for the trained conditions in the M6 main table —
+the M4/M5-era runs appended to the main ledger but were missing from the
+legacy mapping, so their costs were dropped without any signal.
+"""
 import argparse
 import csv
 import json
 from pathlib import Path
 import statistics
+import sys
 
 CONDITIONS = ('siglip2', 'embeddinggemma2', 'embeddinggemma2_partial', 'qwen3vl8b_ft')
 TASKS = ('task1', 'task1_dim', 'task2')
@@ -29,7 +38,12 @@ def mean_std(values):
 
 
 def attributed_records(root, ledger, mapping):
-    """Join scoped successful-run IDs and manually verified legacy IDs to ledger."""
+    """Join scoped successful-run IDs and manually verified legacy IDs to ledger.
+
+    Returns (attributed, unattributed): attributed is a list of
+    (record, scope) pairs; unattributed lists the ledger records whose
+    run_id appears in no scope file and no mapping row.
+    """
     lookup = {}
     for path in (root / 'm6' / 'costs').rglob('*.jsonl'):
         scope = path.relative_to(root / 'm6' / 'costs').with_suffix('').parts
@@ -39,7 +53,24 @@ def attributed_records(root, ledger, mapping):
         with mapping.open(newline='') as f:
             for row in csv.DictReader(f):
                 lookup[row['run_id']] = tuple(row['scope'].split('/'))
-    return [(r, lookup[r['run_id']]) for r in read_jsonl(ledger) if r['run_id'] in lookup]
+    attributed, unattributed = [], []
+    for record in read_jsonl(ledger):
+        if record['run_id'] in lookup:
+            attributed.append((record, lookup[record['run_id']]))
+        else:
+            unattributed.append(record)
+    return attributed, unattributed
+
+
+def warn_unattributed(unattributed):
+    """Surface ledger records dropped from every table (never silent)."""
+    if not unattributed:
+        return
+    hours = sum(r['gpu_hours'] for r in unattributed if r.get('gpu_hours') is not None)
+    ids = ', '.join(sorted(r['run_id'] for r in unattributed))
+    print(f'WARNING: {len(unattributed)} ledger record(s) totalling '
+          f'{hours:.4f} GPU-h are not attributed to any scope and are '
+          f'excluded from the tables: {ids}', file=sys.stderr)
 
 
 def cost_for(records, condition, seed):
@@ -72,7 +103,8 @@ def write_csv(path, rows, fields):
 def summarize(root, ledger, mapping=None):
     out = root / 'm6' / 'summary'
     out.mkdir(parents=True, exist_ok=True)
-    records = attributed_records(root, ledger, mapping)
+    records, unattributed = attributed_records(root, ledger, mapping)
+    warn_unattributed(unattributed)
     table, curves = [], []
     for condition in (*CONDITIONS, REFERENCE):
         seeds = [0] if condition == REFERENCE else [0, 1, 2]
@@ -108,7 +140,11 @@ def summarize(root, ledger, mapping=None):
     for record, scope in sorted(records, key=lambda x: x[0]['timestamp']):
         if scope[0] == 'shared': condition = scope[1]
         elif scope[0].startswith('seed') and len(scope) == 2: condition = scope[1]
-        else: continue
+        else:
+            print(f"WARNING: record {record['run_id']} has scope "
+                  f"{'/'.join(scope)} which the cumulative table cannot "
+                  'place; skipped', file=sys.stderr)
+            continue
         if record.get('gpu_hours') is None: continue
         hours, items = totals.get(condition, (0.0, 0))
         hours += record['gpu_hours']

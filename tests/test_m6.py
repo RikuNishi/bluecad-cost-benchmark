@@ -91,4 +91,55 @@ class M6Tests(unittest.TestCase):
             self.assertEqual(float(cumulative[-1]['cumulative_gpu_hours']), 3.5)
             self.assertEqual(int(cumulative[-1]['cumulative_evaluated_items']), 10)
 
+    def _summary_fixture(self, root, mod, extra_records=()):
+        for condition in (*mod.CONDITIONS, mod.REFERENCE):
+            for seed in ([0] if condition == mod.REFERENCE else [0, 1, 2]):
+                for size in ((2000, 5000, 10000, 20000) if condition in mod.CONDITIONS[:2] else (20000,)):
+                    for task in mod.TASKS:
+                        path = mod.metrics_path(root, condition, seed, task, size); path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_text(json.dumps(dict(accuracy_all=.5, macro_f1_answered=.4, answer_rate=1, accuracy_answered=.5)))
+        records = [dict(run_id='a', kind='extract', gpu_hours=2, items=9, timestamp=1),
+                   dict(run_id='b', kind='infer', gpu_hours=1, items=10, timestamp=2),
+                   dict(run_id='c', kind='train', gpu_hours=.5, items=20, timestamp=3),
+                   *extra_records]
+        ledger = root / 'costs.jsonl'; ledger.write_text(''.join(json.dumps(r) + '\n' for r in records))
+        mapping = root / 'map.csv'; mapping.write_text('run_id,scope\na,seed0/siglip2\nb,seed0/siglip2\nc,seed0/siglip2\n')
+        return ledger, mapping
+
+    def test_summary_warns_on_unattributed_records(self):
+        # Regression: M4/M5-era seed-0 runs were missing from the legacy
+        # mapping and their costs vanished from main_table without a word.
+        import contextlib, io
+        mod = load('summarize_m6')
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            extra = [dict(run_id='orphan', kind='eg2_partial_train', gpu_hours=1.25, items=20000, timestamp=4)]
+            ledger, mapping = self._summary_fixture(root, mod, extra)
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                mod.summarize(root, ledger, mapping)
+            warning = stderr.getvalue()
+            self.assertIn('orphan', warning)
+            self.assertIn('not attributed', warning)
+            # The orphan's hours must not leak into the attributed tables.
+            out = root / 'm6' / 'summary'
+            with (out / 'cumulative_cost.csv').open() as f: cumulative = list(csv.DictReader(f))
+            self.assertEqual(float(cumulative[-1]['cumulative_gpu_hours']), 3.5)
+
+    def test_cumulative_cost_columns_aligned(self):
+        # Regression guard for the column misalignment recorded in
+        # docs/M7_RESULTS.md: header order and per-column values must match.
+        mod = load('summarize_m6')
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            ledger, mapping = self._summary_fixture(root, mod)
+            mod.summarize(root, ledger, mapping)
+            out = root / 'm6' / 'summary'
+            with (out / 'cumulative_cost.csv').open(newline='') as f:
+                rows = list(csv.reader(f))
+            self.assertEqual(rows[0], ['condition', 'timestamp', 'run_id',
+                                       'cumulative_gpu_hours', 'cumulative_evaluated_items'])
+            self.assertEqual([r[2] for r in rows[1:]], ['a', 'b', 'c'])
+            self.assertEqual([r[0] for r in rows[1:]], ['siglip2'] * 3)
+
 if __name__ == '__main__': unittest.main()

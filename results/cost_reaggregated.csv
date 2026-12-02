@@ -1,0 +1,32 @@
+run_group,condition,seed,gpu,stage,detail,wall_seconds,gpu_hours,status,source,notes
+M3,siglip2,0,RTX 4090,extract,"union 36,366 images",592,0.165,measured,docs/M3_RESULTS.md,
+M3,siglip2,0,RTX 4090,train,"common head, 20,000 pairs",1.2,,measured,docs/M3_RESULTS.md,GPU-h not recorded in doc; seconds only
+M3,siglip2,0,RTX 4090,eval,"3,000 questions, cached features",0.8,,measured,docs/M3_RESULTS.md,GPU-h not recorded in doc; seconds only
+M3,embeddinggemma2,0,RTX 4090,extract,"union 36,366 images",1820,0.506,measured,docs/M3_RESULTS.md,
+M3,embeddinggemma2,0,RTX 4090,train,"common head, 20,000 pairs",1.1,,measured,docs/M3_RESULTS.md,GPU-h not recorded in doc; seconds only
+M3,embeddinggemma2,0,RTX 4090,eval,"3,000 questions, cached features",0.7,,measured,docs/M3_RESULTS.md,GPU-h not recorded in doc; seconds only
+M4,qwen3vl8b_zs,0,RTX 4090,eval,"zero-shot inference, 3 tasks",633.6,0.176,measured,docs/M4_RESULTS.md,per-task: 175.1s/0.0486 + 145.3s/0.0404 + 313.2s/0.0870 (v2 run)
+M4,qwen3vl8b_zs,0,RTX 4090,eval,"zero-shot inference, task 1 only",24.2,0.0067,failed_attempt,docs/M4_RESULTS.md,failed v1 attempt
+M4,qwen3vl8b_ft,0,RTX 4090,train,"QLoRA fine-tune, 20,000 pairs",10979.2,3.0498,measured,docs/M4_RESULTS.md,
+M4,qwen3vl8b_ft,0,RTX 4090,eval,"inference, 3 tasks",621.2,0.1725,measured,docs/M4_RESULTS.md,per-task: 176.2s/0.0489 + 143.6s/0.0399 + 301.4s/0.0837; doc total incl. train = 3.2223 GPU-h
+M5,embeddinggemma2_partial,0,RTX PRO 4000 Blackwell,train,"encoder partial update, 20,000 pairs, 625 steps",4779,1.328,measured,docs/M5_RESULTS.md,stage values as printed in the doc (rounded); doc/M6 total from unrounded ledger = 2.198 GPU-h
+M5,embeddinggemma2_partial,0,RTX PRO 4000 Blackwell,extract,"re-extraction of 36,366 images with updated encoder",3130,0.87,measured,docs/M5_RESULTS.md,
+M5,embeddinggemma2_partial,0,RTX PRO 4000 Blackwell,train,"fresh common head, 20,000 pairs",2.5,0.001,measured,docs/M5_RESULTS.md,
+M5,embeddinggemma2_partial,0,RTX PRO 4000 Blackwell,eval,"3,000 questions, cached features",1.7,0.0005,measured,docs/M5_RESULTS.md,
+M6,siglip2,1,RTX PRO 4500 Blackwell,total_only,extract+train+eval total,,0.449,total_only,docs/M6_RESULTS.md,shared union extraction charged in full to each seed (M6 convention); stage breakdown lost with the ledger
+M6,siglip2,2,RTX PRO 4500 Blackwell,total_only,extract+train+eval total,,0.449,total_only,docs/M6_RESULTS.md,shared union extraction charged in full to each seed (M6 convention); stage breakdown lost with the ledger
+M6,embeddinggemma2,1,RTX PRO 4500 Blackwell,total_only,extract+train+eval total,,1.429,total_only,docs/M6_RESULTS.md,shared union extraction charged in full to each seed (M6 convention); stage breakdown lost with the ledger
+M6,embeddinggemma2,2,RTX PRO 4500 Blackwell,total_only,extract+train+eval total,,1.429,total_only,docs/M6_RESULTS.md,shared union extraction charged in full to each seed (M6 convention); stage breakdown lost with the ledger
+M6,embeddinggemma2_partial,1,RTX PRO 4500 Blackwell,total_only,train+extract+train(head)+eval total,,1.61,total_only,docs/M6_RESULTS.md,stage breakdown lost with the ledger
+M6,embeddinggemma2_partial,2,RTX PRO 4500 Blackwell,total_only,train+extract+train(head)+eval total,,1.641,total_only,docs/M6_RESULTS.md,stage breakdown lost with the ledger
+M6,qwen3vl8b_ft,1,RTX PRO 4500 Blackwell,total_only,train+eval total,,5.016,total_only,docs/M6_RESULTS.md,stage breakdown lost with the ledger
+M6,qwen3vl8b_ft,2,RTX PRO 4500 Blackwell,total_only,train+eval total,,4.908,total_only,docs/M6_RESULTS.md,stage breakdown lost with the ledger
+regen_frozen,siglip2,0,NVIDIA A100-SXM4-80GB,extract,"union 36,366 images",282.376,0.078438,measured,results/regen_frozen/costs.jsonl,
+regen_frozen,embeddinggemma2,0,NVIDIA A100-SXM4-80GB,extract,"union 36,366 images",14.221,0.00395,failed_attempt,results/regen_frozen/costs.jsonl,failed attempt (sentence-transformers version mismatch); no features produced
+regen_frozen,embeddinggemma2,0,NVIDIA A100-SXM4-80GB,extract,"union 36,366 images",8.51,0.002364,failed_attempt,results/regen_frozen/costs.jsonl,failed attempt (sentence-transformers version mismatch); no features produced
+regen_frozen,embeddinggemma2,0,NVIDIA A100-SXM4-80GB,extract,"union 36,366 images",8.516,0.002366,failed_attempt,results/regen_frozen/costs.jsonl,failed attempt (sentence-transformers version mismatch); no features produced
+regen_frozen,embeddinggemma2,0,NVIDIA A100-SXM4-80GB,extract,"union 36,366 images",1310.065,0.363907,measured,results/regen_frozen/costs.jsonl,
+regen_frozen,siglip2,0,NVIDIA A100-SXM4-80GB,train,"common head, 20,000 pairs",2.24,0.000622,measured,results/regen_frozen/costs.jsonl,
+regen_frozen,siglip2,0,NVIDIA A100-SXM4-80GB,eval,"3,000 questions, cached features",1.709,0.000475,measured,results/regen_frozen/costs.jsonl,
+regen_frozen,embeddinggemma2,0,NVIDIA A100-SXM4-80GB,train,"common head, 20,000 pairs",1.97,0.000547,measured,results/regen_frozen/costs.jsonl,
+regen_frozen,embeddinggemma2,0,NVIDIA A100-SXM4-80GB,eval,"3,000 questions, cached features",1.662,0.000462,measured,results/regen_frozen/costs.jsonl,
