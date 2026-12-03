@@ -1,0 +1,37 @@
+task,condition,seed,stratum,subset,n,correct,accuracy,n_pos,correct_pos,sensitivity,n_neg,correct_neg,specificity,balanced_accuracy,note
+task1,embeddinggemma2_partial,0,train_overlap,all,121,89,0.735537,0,0,,121,89,0.735537,,"stratum contains no positive items; sensitivity and balanced accuracy undefined, negatives-only comparison only"
+task1,embeddinggemma2_partial,0,train_overlap,negatives_only,121,89,0.735537,,,,,,,,
+task1,embeddinggemma2_partial,0,train_overlap,easy_neg,56,43,0.767857,,,,,,,,
+task1,embeddinggemma2_partial,0,train_overlap,hard_neg,65,46,0.707692,,,,,,,,
+task1,embeddinggemma2_partial,0,val_overlap,all,16,8,0.5,0,0,,16,8,0.5,,"stratum contains no positive items; sensitivity and balanced accuracy undefined, negatives-only comparison only"
+task1,embeddinggemma2_partial,0,val_overlap,negatives_only,16,8,0.5,,,,,,,,
+task1,embeddinggemma2_partial,0,val_overlap,easy_neg,7,3,0.428571,,,,,,,,
+task1,embeddinggemma2_partial,0,val_overlap,hard_neg,9,5,0.555556,,,,,,,,
+task1,embeddinggemma2_partial,0,clean,all,863,677,0.784473,500,394,0.788,363,283,0.779614,0.783807,
+task1,embeddinggemma2_partial,0,clean,negatives_only,363,283,0.779614,,,,,,,,
+task1,embeddinggemma2_partial,0,clean,easy_neg,187,158,0.84492,,,,,,,,
+task1,embeddinggemma2_partial,0,clean,hard_neg,176,125,0.710227,,,,,,,,
+task1,embeddinggemma2_partial,0,all,all,1000,774,0.774,500,394,0.788,500,380,0.76,0.774,
+task1,embeddinggemma2_partial,0,all,negatives_only,500,380,0.76,,,,,,,,
+task1,embeddinggemma2_partial,0,all,easy_neg,250,204,0.816,,,,,,,,
+task1,embeddinggemma2_partial,0,all,hard_neg,250,176,0.704,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,train_overlap,all,121,90,0.743802,0,0,,121,90,0.743802,,"stratum contains no positive items; sensitivity and balanced accuracy undefined, negatives-only comparison only"
+task1_dim,embeddinggemma2_partial,0,train_overlap,negatives_only,121,90,0.743802,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,train_overlap,easy_neg,56,42,0.75,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,train_overlap,hard_neg,65,48,0.738462,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,val_overlap,all,16,7,0.4375,0,0,,16,7,0.4375,,"stratum contains no positive items; sensitivity and balanced accuracy undefined, negatives-only comparison only"
+task1_dim,embeddinggemma2_partial,0,val_overlap,negatives_only,16,7,0.4375,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,val_overlap,easy_neg,7,2,0.285714,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,val_overlap,hard_neg,9,5,0.555556,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,clean,all,863,658,0.762457,500,382,0.764,363,276,0.760331,0.762165,
+task1_dim,embeddinggemma2_partial,0,clean,negatives_only,363,276,0.760331,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,clean,easy_neg,187,153,0.818182,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,clean,hard_neg,176,123,0.698864,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,all,all,1000,755,0.755,500,382,0.764,500,373,0.746,0.755,
+task1_dim,embeddinggemma2_partial,0,all,negatives_only,500,373,0.746,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,all,easy_neg,250,197,0.788,,,,,,,,
+task1_dim,embeddinggemma2_partial,0,all,hard_neg,250,176,0.704,,,,,,,,
+task2,embeddinggemma2_partial,0,train_overlap,all,549,522,0.95082,,,,,,,,task2 has no positive/negative labels; accuracy only
+task2,embeddinggemma2_partial,0,val_overlap,all,44,42,0.954545,,,,,,,,task2 has no positive/negative labels; accuracy only
+task2,embeddinggemma2_partial,0,clean,all,407,389,0.955774,,,,,,,,task2 has no positive/negative labels; accuracy only
+task2,embeddinggemma2_partial,0,all,all,1000,953,0.953,,,,,,,,task2 has no positive/negative labels; accuracy only

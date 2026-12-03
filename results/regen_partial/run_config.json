@@ -1,0 +1,24 @@
+{
+"batch_size_pairs": 32,
+"encoder_lr": 0.00001,
+"epochs": 1,
+"grad_accum": 4,
+"head_lr": 0.001,
+"micro_batch_pairs": 8,
+"model_id": "google/embeddinggemma-2",
+"precision": "bf16-autocast/fp32-master",
+"resolved_revision": "local-sha256:943927e9c8f27a84a0ca15323ea7cb4c692d61d37ecec89c85fb886a83403a8d",
+"retrieved_at": {"user_local": "2026-12-03T12:00:56.328+09:00", "user_timezone": "Asia/Tokyo", "utc": "2026-12-03T03:00:56.328Z"},
+"scaffold_validation": {"diagnostic_only": true, "threshold_0.5_accuracy": 0.7575, "threshold_policy": "validation labels maximize accuracy", "val_tuned_accuracy": 0.7615, "val_tuned_threshold": 0.4939186573028565},
+"schedule": "cosine",
+"scope": "last_k:0.model.vision_tower.encoder.layers:2",
+"seed": 0,
+"trainable_parameters": 19273984,
+"trainable_projection_modules": [
+"0.model.vision_tower.pooler",
+"0.model.embed_vision.embedding_projection",
+"0.model.embed_vision.embedding_pre_projection_norm"
+],
+"warmup_ratio": 0.03,
+"weight_decay": 0.0
+}

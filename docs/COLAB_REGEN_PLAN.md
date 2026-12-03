@@ -264,3 +264,36 @@ seed 0 の精度（answer_rate は全て 1.0）。括弧内は M3 記録値:
 - 実行経過：初回は T4 で SigLIP 2 抽出まで完了後にランタイムが切断され、
   A100 ハイメモリの新ランタイムで全セルを再実行して完走した。Drive マウントの
   認可には電話での本人確認（番号照合）が毎回必要だった。
+
+## 9. 部分更新の再生成の実行結果（2026-12-03 完了）
+
+`colab/regenerate_partial_update.ipynb` を Google Colab で実行し、
+EG2 部分更新の再生成（seed 0）が完了した。成果物は Drive
+`bluecad-regen/outputs/partial/` に同期され、ローカルにも
+`results/regen_partial/` へ取得済み（metrics.json / predictions.jsonl /
+costs.jsonl、更新後エンコーダ、再抽出特徴）。
+
+seed 0 の精度（answer_rate は全て 1.0）。括弧内は M5 記録値:
+
+| 条件 | Task 1 | Task 1-dim | Task 2 |
+|---|---|---:|---:|
+| EG2 部分更新（再生成） | 0.774（0.763） | 0.755（0.760） | 0.953（0.954） |
+
+- M5 記録との差は ±0.011 以内（Task 1 で +0.011、Task 1-dim で
+  −0.005、Task 2 で −0.001）で、再生成は成功と判断した。
+  凍結 EG2（再生成）との差は Task 1 で +0.029、Task 1-dim で
+  +0.090、Task 2 で +0.099（McNemar は docs/REGEN_PARTIAL.md）。
+- GPU 時間は costs.jsonl 全 5 エントリ合計で 2.773 GPU-h
+  （NVIDIA L4）。内訳：整合性チェック 14.5 秒（0.004 GPU-h）、
+  学習 6,284.4 秒（1.746 GPU-h、ピーク VRAM 14.785 GB）、
+  再抽出 3,679.0 秒（1.022 GPU-h）、head 学習 2.2 秒、評価 1.7 秒。
+- 実行経過：A100 は 2026-12-02 昼・夕方〜夜の 3 回の試行でも
+  空きがなく、2026-12-03 朝の予約実行で L4 が取れて完走した。
+  T4 では整合性チェックがメモリ不足（OOM）で失敗するため
+  実行していない。Drive マウントの認可には電話での本人確認
+  （番号照合）が毎回必要だった。
+- 追加分析：部分更新 vs 凍結 EG2 の McNemar（Task 1 は境界線上
+  p = 0.054、Task 1-dim と Task 2 は高度に有意）と、負例のみの
+  交絡除去（train 層 ≈ clean 層、水増しなし）を実施し、
+  docs/REGEN_PARTIAL.md に記録した。論文の 4 か所の
+  「（再生成後に差し替え）」マーカーはすべて実測値で置き換えた。

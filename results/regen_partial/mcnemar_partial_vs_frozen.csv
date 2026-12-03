@@ -1,0 +1,4 @@
+task,seed,comparison,n_items,both_correct,both_wrong,partial_only_correct,frozen_only_correct,accuracy_partial,accuracy_frozen_eg2,accuracy_difference_partial_minus_frozen,ci95_low,ci95_high,mcnemar_exact_p,method
+task1,0,embeddinggemma2_partial vs embeddinggemma2,1000,654,135,120,91,0.774,0.745,0.029,0.000587,0.057413,0.053647,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task1_dim,0,embeddinggemma2_partial vs embeddinggemma2,1000,570,150,185,95,0.755,0.665,0.09,0.057681,0.122319,8.156670529200399e-08,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task2,0,embeddinggemma2_partial vs embeddinggemma2,1000,837,30,116,17,0.953,0.854,0.099,0.077245,0.120755,2.643235632987314e-19,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
