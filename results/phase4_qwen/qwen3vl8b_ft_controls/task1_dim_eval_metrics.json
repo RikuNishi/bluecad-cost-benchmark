@@ -1,0 +1,13 @@
+{
+"accuracy_all_p05": 0.728,
+"accuracy_all_tuned": 0.746,
+"answer_rate": 1.0,
+"confusion_p05": {"fn": 230, "fp": 42, "tn": 458, "tp": 270},
+"confusion_tuned": {"fn": 186, "fp": 68, "tn": 432, "tp": 314},
+"metadata": {"adapter": "results/qwen3vl8b_ft/adapter", "batch_size": 1, "limit": null, "model_id": "Qwen/Qwen3-VL-8B-Instruct", "no_token_id": 2753, "precision": "bf16", "prompt_variants": ["eval", "train"], "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b", "seed": 13, "yes_no": "first-token P(Yes) over Yes/No logits", "yes_no_token_form": "plain/plain", "yes_token_id": 9454},
+"n_items": 1000,
+"retrieved_at": {"user_local": "2026-12-08T11:35:55.712+09:00", "user_timezone": "Asia/Tokyo", "utc": "2026-12-08T02:35:55.712Z"},
+"threshold_val_tuned": 0.3349609375,
+"val_threshold_accuracy": 0.767,
+"variant": "eval"
+}

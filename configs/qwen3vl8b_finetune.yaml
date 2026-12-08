@@ -4,7 +4,8 @@
 # (LoRA/QLoRA/partial, rank, target modules) in the run metadata, because the
 # official training weights and raw logs are not published.
 model:
-  id: Qwen/Qwen3-VL-8B-Instruct   # TODO at implementation: pin revision
+  id: Qwen/Qwen3-VL-8B-Instruct
+  revision: 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b   # M4 measured revision; also the current HEAD (verified 2026-12-07 via HF API)
   mode: finetune_official_style
   precision: bf16
 training:

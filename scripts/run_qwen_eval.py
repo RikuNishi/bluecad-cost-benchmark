@@ -31,6 +31,8 @@ def resolve_prompt(item):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--adapter', type=Path)
+    p.add_argument('--revision', default=None,
+                   help='model revision to evaluate; default resolves the current HEAD via HfApi')
     p.add_argument('--tasks', default='task1,task1_dim,task2')
     p.add_argument('--limit', type=int)
     p.add_argument('--items-dir', type=Path, default=Path('data/official_items'))
@@ -50,7 +52,7 @@ def main():
     from transformers import AutoModelForImageTextToText, AutoProcessor
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise RuntimeError('A BF16-capable CUDA GPU is required')
-    revision = HfApi().model_info(MODEL_ID).sha
+    revision = args.revision or HfApi().model_info(MODEL_ID).sha
     if not revision:
         raise RuntimeError('Could not resolve model revision')
     torch.manual_seed(13)

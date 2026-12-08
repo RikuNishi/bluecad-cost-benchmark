@@ -40,6 +40,8 @@ def main():
     p.add_argument('--out', type=Path, default=Path('results/qwen3vl8b_ft/adapter'))
     p.add_argument('--cost-log', type=Path, default=Path('results/costs.jsonl'))
     p.add_argument('--seed', type=int, default=13)
+    p.add_argument('--revision', default=None,
+                   help='model revision to train from; default resolves the current HEAD via HfApi')
     p.add_argument('--load-4bit', action='store_true')
     p.add_argument('--max-samples', type=int)
     args = p.parse_args()
@@ -53,7 +55,7 @@ def main():
     import inspect
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise RuntimeError('A BF16-capable CUDA GPU is required')
-    revision = HfApi().model_info(MODEL_ID).sha
+    revision = args.revision or HfApi().model_info(MODEL_ID).sha
     if not revision:
         raise RuntimeError('Could not resolve model revision')
     def read(path):

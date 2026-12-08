@@ -1,0 +1,12 @@
+{
+"grad_accum": 4,
+"micro_batch_pairs": 8,
+"principal_block_list": "vision_model.encoder.layers",
+"results": [
+{"peak_vram_gb": 1.872706048, "scope": "last_k:vision_model.encoder.layers:1", "seconds_per_step": 4.215353497000024, "status": "ok", "trainable_parameters": 14176512},
+{"peak_vram_gb": 2.071092224, "scope": "last_k:vision_model.encoder.layers:2", "seconds_per_step": 1.7164441180000267, "status": "ok", "trainable_parameters": 21264384},
+{"peak_vram_gb": 2.46730752, "scope": "last_k:vision_model.encoder.layers:4", "seconds_per_step": 1.7085966114999565, "status": "ok", "trainable_parameters": 35440128},
+{"peak_vram_gb": 4.068192768, "scope": "all", "seconds_per_step": 1.866309669999964, "status": "ok", "trainable_parameters": 375187970}
+],
+"retrieved_at": {"user_local": "2026-12-07T16:06:55.785+09:00", "user_timezone": "Asia/Tokyo", "utc": "2026-12-07T07:06:55.785Z"}
+}

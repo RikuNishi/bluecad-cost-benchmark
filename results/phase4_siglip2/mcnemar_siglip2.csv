@@ -1,0 +1,10 @@
+task,seed,comparison,n_items,both_correct,both_wrong,siglip2_partial_only_correct,other_only_correct,accuracy_siglip2_partial,accuracy_other,accuracy_difference_siglip2_partial_minus_other,ci95_low,ci95_high,mcnemar_exact_p,method
+task1,0,siglip2_partial vs siglip2,1000,641,134,124,101,0.765,0.742,0.023,-0.006365,0.052365,0.142297,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task1_dim,0,siglip2_partial vs siglip2,1000,513,102,221,164,0.734,0.677,0.057,0.018705,0.095295,0.004257,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task2,0,siglip2_partial vs siglip2,1000,847,37,91,25,0.938,0.872,0.066,0.045291,0.086709,5.313343225051396e-10,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task1,0,siglip2_partial vs embeddinggemma2_partial,1000,693,154,72,81,0.765,0.774,-0.009,-0.033237,0.015237,0.517921,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task1_dim,0,siglip2_partial vs embeddinggemma2_partial,1000,631,142,103,124,0.734,0.755,-0.021,-0.050501,0.008501,0.184239,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task2,0,siglip2_partial vs embeddinggemma2_partial,1000,907,16,31,46,0.938,0.953,-0.015,-0.032173,0.002173,0.110016,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task1,0,siglip2_partial vs embeddinggemma2_partial_infonce,1000,690,135,75,100,0.765,0.79,-0.025,-0.050882,0.000882,0.069337,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task1_dim,0,siglip2_partial vs embeddinggemma2_partial_infonce,1000,658,139,76,127,0.734,0.785,-0.051,-0.078746,-0.023254,0.000422,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task2,0,siglip2_partial vs embeddinggemma2_partial_infonce,1000,910,20,28,42,0.938,0.952,-0.014,-0.030375,0.002375,0.119609,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference

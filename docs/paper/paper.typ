@@ -33,7 +33,7 @@
     #text(size: 9.5pt, weight: "bold")[Abstract]
 
 
-    #par(first-line-indent: 0em)[#text(size: 9pt)[We re-measure accuracy against compute cost on the official Blueprint2CAD / BlueCAD-30K benchmark [1] under one common protocol: the same 20,000 training pairs, the same validation set, a common classifier head for encoder-based methods, and accuracy computed over all questions (unanswered questions count as wrong). Across three seeds, partial updating of a frozen embedding encoder (EmbeddingGemma 2; last two vision blocks plus image-side projection and pooling) achieves the best accuracy on all three tasks (Task 1 0.766 ± 0.003, Task 1-dim 0.759 ± 0.002, Task 2 0.950 ± 0.004) at a mean cost of 1.82 GPU-hours per run, while QLoRA fine-tuning of an 8B vision-language model (Qwen3-VL 8B) costs more (4.38 GPU-hours) and collapses on the multiple-choice task (0.230 ± 0.065). A failure taxonomy of the saved generations, extended with a letter-shift diagnostic, shows the collapse is primarily a label-mapping failure: 60–78% of the fine-tuned model's answers are exactly one letter past the ground truth — the same failure mode the benchmark paper reports for its own fine-tune — and shifting the answers back by one letter (a diagnostic only, not a score) recovers 0.60–0.78 accuracy. In addition, 14–22% of generations fall outside the A–D answer format. On the dimensioned-drawing task, the fine-tuned model is asymmetric: it answers negative items almost perfectly (0.85–0.97) while positive items drop to 0.40–0.56. Frozen encoders with the common head remain competitive at lower recorded cost (0.35–1.12 GPU-hours per run under our recording conventions, against 1.82 for the partial update and 4.38 for the QLoRA fine-tune). We also disclose and quantify an overlap between our training pairs and the official evaluation items (Section 4.9). The overlap strata consist entirely of negative items, so pooled stratum comparisons are confounded by label mix; comparing negatives only, neither the frozen encoders nor the partial update show inflation (training stratum ≈ clean stratum), and on the clean stratum the partial update remains best on every task. The fine-tuned model's Task 1 accuracy is 0.718 on the clean stratum versus 0.750 overall, but its high training-stratum values are specificity on an all-negative stratum, so how much of that gap reflects memorization of trained pairs cannot be separated from its negative-side bias with the surviving records. All runs carry a measured cost record; we report GPU-hours, not estimates, and every cost claim is scoped to the hardware and accounting conventions actually used.]]
+    #par(first-line-indent: 0em)[#text(size: 9pt)[We re-measure accuracy against compute cost on the official Blueprint2CAD / BlueCAD-30K benchmark [1] under one common protocol: the same 20,000 training pairs, the same validation set, a common classifier head for encoder-based methods, and accuracy computed over all questions (unanswered questions count as wrong). Across three seeds, partial updating of a frozen embedding encoder (EmbeddingGemma 2; last two vision blocks plus image-side projection and pooling) achieves the best accuracy on all three tasks (Task 1 0.766 ± 0.003, Task 1-dim 0.759 ± 0.002, Task 2 0.950 ± 0.004) at a mean cost of 1.82 GPU-hours per run, while QLoRA fine-tuning of an 8B vision-language model (Qwen3-VL 8B) costs more (4.38 GPU-hours) and collapses on the multiple-choice task (0.230 ± 0.065). A failure taxonomy of the saved generations, extended with a letter-shift diagnostic, shows the collapse is primarily a label-mapping failure: 60–78% of the fine-tuned model's answers are exactly one letter past the ground truth — the same failure mode the benchmark paper reports for its own fine-tune — and shifting the answers back by one letter (a diagnostic only, not a score) recovers 0.60–0.78 accuracy. In addition, 14–22% of generations fall outside the A–D answer format. On the dimensioned-drawing task, the fine-tuned model is asymmetric: it answers negative items almost perfectly (0.85–0.97) while positive items drop to 0.40–0.56. Frozen encoders with the common head remain competitive at lower recorded cost (0.35–1.12 GPU-hours per run under our recording conventions, against 1.82 for the partial update and 4.38 for the QLoRA fine-tune). We also disclose and quantify an overlap between our training pairs and the official evaluation items (Section 4.9). The overlap strata consist entirely of negative items, so pooled stratum comparisons are confounded by label mix; comparing negatives only, neither the frozen encoders nor the partial update show inflation (training stratum ≈ clean stratum), and on the clean stratum the partial update remains best on every task. The fine-tuned model's Task 1 accuracy is 0.718 on the clean stratum versus 0.750 overall, but its high training-stratum values are specificity on an all-negative stratum, so how much of that gap reflects memorization of trained pairs cannot be separated from its negative-side bias with the surviving records. All runs carry a measured cost record; we report GPU-hours, not estimates, and every cost claim is scoped to the hardware and accounting conventions actually used. Phase 4 follow-up experiments (seed 0 only, Section 4.10) add three results. An InfoNCE variant of the partial update significantly beats the BCE version on Task 1-dim (0.785 vs 0.755, McNemar p = 0.011) and ties on Task 2; a partial update of SigLIP 2 also beats its frozen version significantly on Task 1-dim and Task 2. A retrained Qwen fine-tune with P(Yes) control ablations shows the Task 2 collapse is a decoding problem, not a loss of selection ability: the retrained model's pairwise P(Yes) argmax reaches 0.972 on Task 2 while its letter generation scores 0.075.]]
 
 
     #par(first-line-indent: 0em)[#text(size: 9pt)[*Keywords:* CAD, engineering drawings, benchmark, compute cost, vision-language models, failure analysis]]
@@ -49,7 +49,7 @@
 
 しかし実務家が次に知りたいのは「どの適応戦略が、どれだけの計算コストで、どれだけ良くなるのか」であり、この問いは元のベンチマークでは主対象ではない。手法ごとの学習量・検証集合・採点方法が揃っていなければ、精度差と費用差を同じ土俵で読むことはできない。なお [1] の v2 は、追加学習後の Task 2 精度が偶然水準まで低下すること、その失敗の形（範囲外の文字 "E" の回答、正解より一文字後ろの文字を出す傾向）、Task 1 の正例・負例別の内訳まで報告している。本稿の失敗分析はこの既報を踏まえ、共通プロトコルでの再測定として位置づける。
 
-本稿はこの2点に答える再測定である。貢献は次の4点である。
+本稿はこの2点に答える再測定である。貢献は次の5点である。
 
 + *共通プロトコルによる費用対性能の主比較。* 全条件に同じ20,000 学習ペア、同じ検証集合、同じ採点（分母は全問）を適用し、全 run に GPU 時間の実測記録を付けた。3 seed の平均では、EmbeddingGemma 2 の部分更新が全タスクで最良の平均精度を示し、平均 1.82 GPU 時間であった。最も高コストな Qwen3-VL 8B のQLoRA 追加学習（4.38 GPU 時間）は Task 1 では2位につける一方、Task 2 では最下位に崩れた。
 
@@ -58,6 +58,8 @@
 + *非対称なバイアスの特定。* Task 1-dim のグループ別内訳で、追加学習モデルが否定項目では 0.85–0.97 に達する一方、肯定項目では 0.40–0.56 に落ちることを示した。[1] の「バイアスが強まる」という所見を、本稿の統制条件でも追認し、公式 tier 単位で定量化したものである。
 
 + *再現可能な記録一式。* 予測・メトリクス・コスト記録をrun ごとに保存し、主比較の全 39 項目（タスク × 条件 ×seed）の予測由来指標を保存済み予測から再計算で検証した（全て一致）。あわせて、本研究の学習ペアと公式評価 item の部品重複を全量照合し、層別精度まで開示する。
+
++ *追加実験による主結論の検証と拡張（4.10 節）。* 損失をInfoNCE に変えた部分更新、SigLIP 2 の部分更新、Qwen追加学習の再学習と P(Yes) 制御アブレーションを seed 0 で実施した。InfoNCE 版は BCE 版を Task 1-dim で有意に上回り、SigLIP 2 の部分更新も凍結版を有意に上回った。Qwen の制御実験では、再学習モデルの 4 択 pairwise argmax が0.972 に達し、Task 2 の崩壊が選択能力の喪失ではなく文字への写像の問題であることを同一モデル内の対比で確認した。
 
 = 2. 関連研究
 
@@ -128,7 +130,7 @@ VLM の生成文は本研究の共通パーサ（公式実装を参考にした�
 
 == 3.6 実装と検証
 
-実験コード・設定・manifest は公開予定のリポジトリ（bluecad-cost-benchmark）にあり、各段階の結果文書が run の一次記録である。検証では保存済み予測の全 39 項目（5 条件 ×3 タスク × 3 seed、zero-shot は seed 0 のみ）について、件数・ID 集合・保存メトリクスの再計算・主比較の報告値との一致を検証し、全て一致した。本稿の分析は再推論ではなく、この保存済み予測のみから行った。なお、この検証の対象は予測由来の指標であり、コスト記録や画像内容そのものは含まない。ただし、保存先の削除で予測の一部が失われた後の追加分析（4.1 節の McNemar 検定、4.3 節のコサインベースライン、4.9 節の交絡除去）については、再生成した凍結特徴と部分更新の予測を用いた（6 節）。
+実験コード・設定・manifest は公開予定のリポジトリ（bluecad-cost-benchmark）にあり、各段階の結果文書が run の一次記録である。検証では保存済み予測の全 39 項目（5 条件 ×3 タスク × 3 seed、zero-shot は seed 0 のみ）について、件数・ID 集合・保存メトリクスの再計算・主比較の報告値との一致を検証し、全て一致した。本稿の分析は再推論ではなく、この保存済み予測のみから行った。なお、この検証の対象は予測由来の指標であり、コスト記録や画像内容そのものは含まない。ただし、保存先の削除で予測の一部が失われた後の追加分析（4.1 節の McNemar 検定、4.3 節のコサインベースライン、4.9 節の交絡除去、4.10 節の Phase 4 比較）については、再生成した凍結特徴と部分更新の予測を用いた（6 節）。
 
 = 4. 結果
 
@@ -183,12 +185,17 @@ VLM の生成文は本研究の共通パーサ（公式実装を参考にした�
     [A100-SXM4-80GB], align(center)[SigLIP 2 凍結（再生成）], align(center)[抽出 282.4 / head 学習 2.2 / 評価 1.7], align(center)[0.080],
     [A100-SXM4-80GB], align(center)[EG2 凍結（再生成）], align(center)[抽出 1,310.1 / head 学習 2.0 / 評価 1.7], align(center)[0.365],
     [NVIDIA L4], align(center)[EG2 部分更新（再生成）], align(center)[学習 6,284.4 / 整合性チェック 14.5 / 再抽出 3,679.0 / head 学習 2.2 / 評価 1.7], align(center)[2.773],
+    [NVIDIA L4], align(center)[EG2 部分更新 InfoNCE（Phase 4-1）], align(center)[学習 6,175.2 / 整合性チェック 14.2 / 再抽出 3,638.6 / head 学習 2.2 / 評価 1.7], align(center)[2.731],
+    [NVIDIA L4], align(center)[SigLIP 2 部分更新（Phase 4-3）], align(center)[probe 76.0 / 整合性チェック 1.5 / 学習 373.2 / 再抽出 299.3 / head 学習 2.3 / 評価 1.7], align(center)[0.210],
+    [NVIDIA L4], align(center)[Qwen FT 再学習＋制御評価（Phase 4-2）], align(center)[学習 35,112.3 / 文字生成評価 2,393.0 / 制御評価 8,497 / スモーク・中断分 1,485.4], align(center)[13.191],
     table.hline(stroke: 0.8pt),
   ),
   caption: [コストの工程別内訳（seed 0、実測。工程は秒、合計は GPU-h）],
 )
 
 A100 の行は 2026-12-02 の Colab 再生成の記録であり、M3 の RTX 4090 の記録とは機種が違うため直接比較しない。EG2 再生成の失敗試行 3 件（計 31.2 秒、特徴は生成されず）は合計に含めていない。部分更新の再生成は 2026-12-03 にColab（L4）で行い、合計 2.773 GPU-h（学習 1.746、再抽出1.022、整合性チェックと head 学習・評価が 0.005）であった。学習のピーク VRAM は 14.785 GB で、T4（15.64 GB）では整合性チェックがメモリ不足で失敗したため L4 での実行となった。M5 の RTX PRO 4000 Blackwell での記録（2.198 GPU-h）より長いが、機種が違うため直接比較はしない。
+
+Phase 4 の 3 実験も L4 で行い、表 2 の下 3 行に示す。InfoNCE 版の合計 2.731 GPU-h は BCE 版再生成（2.773 GPU-h）とほぼ同じで、損失の変更による計算時間の増加は認められない。SigLIP 2 の部分更新は合計0.210 GPU-h と小さく、学習は 373.2 秒（0.104 GPU-h）でEG2 部分更新の学習（6,284.4 秒）の約 1/17 である。Qwenの再学習と制御評価は合計 13.191 GPU-h と最も大きく、内訳には中断したとみられる最初の学習試行（1,354.6 秒）とスモークテスト（130.8 秒）、文字生成評価の再実行分を含む。L4 での本学習は 35,112.3 秒（9.753 GPU-h）で、M4 のRTX 4090 での学習（10,979.2 秒）の約 3.2 倍の時間がかかっている。機種が違うため、これらの合計も他機種の行と直接比較はしない。
 
 == 4.3 学習曲線とヘッドなしベースライン（凍結条件）
 
@@ -299,13 +306,67 @@ SigLIP 2 の Task 1-dim は seed 0（0.670）が seed 1/2（0.707 / 0.701）よ�
 
 Qwen 追加学習の解釈は弱めざるを得ない。2026-11-11 のpooled 集計では、Task 1 の train 層で 0.93–0.98（seed 0では 0.975）に達し、clean 層は 0.718（3 seed 平均、全体0.750）であった。しかし層の構成を踏まえると、train 層の高値は全件負例の層での特異度に相当する。Qwen FT はもともと負例側に強く（4.6 節: Task 1-dim の負例で0.85–0.97）、予測実物が失われているため、clean 層での特異度を分離して「学習したペアへの接触が全体値を押し上げた」かどうかを再計算で確かめることはできない。未見部品だけの pooled 比較では Qwen FT（0.718）はEG2 凍結（clean 0.756、同じ診断の値）を下回るが、train 層の高値をもって学習ペアの記憶と断定することは避ける。val 層は件数が少なく（Task 1 系 16 件、Task 2 34–44 件）、解釈は留保する。
 
+== 4.10 Phase 4 の追加実験（seed 0）
+
+レビューで指摘された追加実験 3 件を、2026-12-04〜08 にColab（L4）で seed 0 のみ実施した。いずれも損失・更新範囲・評価方法以外は主比較と同一条件（共通 20,000 ペア、共通head、検証による閾値調整）であり、結果は表 7 にまとめる。以下では 3 seed 平均ではなく seed 0 単独の値で比べる。
+
+#figure(
+  table(columns: 4, stroke: none,
+    table.hline(stroke: 0.8pt),
+    [*条件*], align(center)[*Task 1*], align(center)[*Task 1-dim*], align(center)[*Task 2*],
+    table.hline(stroke: 0.4pt),
+    [EG2 部分更新 InfoNCE（4-1）], align(center)[*0.790*], align(center)[*0.785*], align(center)[0.952],
+    [EG2 部分更新 BCE（再生成）], align(center)[0.774], align(center)[0.755], align(center)[*0.953*],
+    [SigLIP 2 部分更新（4-3）], align(center)[0.765], align(center)[0.734], align(center)[0.938],
+    [SigLIP 2 凍結（再生成）], align(center)[0.742], align(center)[0.677], align(center)[0.872],
+    [Qwen FT 再学習（4-2、文字生成）], align(center)[0.744], align(center)[0.721], align(center)[0.075],
+    [Qwen ZS（M4、文字生成）], align(center)[0.653], align(center)[0.632], align(center)[0.334],
+    table.hline(stroke: 0.8pt),
+  ),
+  caption: [Phase 4 の精度（seed 0、accuracy\_all。回答率は Qwen 文字生成の Task 2（0.767）以外すべて 1.0）],
+)
+
+\#\#\#\# 4.10.1 InfoNCE 損失による部分更新
+
+変えたのは損失のみ（BCE → InfoNCE、temperature 0.07）で、更新範囲・学習ペア・評価は BCE 版と同一である。精度はTask 1 0.790 / Task 1-dim 0.785 / Task 2 0.952 で、BCE 版再生成（0.774 / 0.755 / 0.953）との item 単位のペア比較（McNemar 検定）では、Task 1-dim で +0.030（95% CI [+0.008, +0.052]、exact p = 0.011）と有意に上回り、Task 1は +0.016（CI [−0.006, +0.038]、p = 0.181）で有意でなく、Task 2 は −0.001（p = 1.0）で同点であった。凍結 EG2 との比較では 3 タスクすべて有意で、Task 1 は +0.045（p = 0.0015）、Task 1-dim は +0.120（p = 4.1e-13）、Task 2 は +0.098（p = 9.9e-19）であった。BCE 版が凍結比でTask 1 が境界線上（p = 0.054）だったのに対し、InfoNCE 版は有意に届いている。Task 1-dim の改善は感度（0.764 → 0.782）と特異度（0.746 → 0.788）の両方から来ている。損失の変更はTask 2 の選択性能には効いておらず（0.95 台で飽和）、効いているのは二値判定、とりわけ dim 条件である。コストは合計2.731 GPU-h（学習 6,175.2 秒、再抽出 3,638.6 秒）で、BCE 版再生成とほぼ同じである。
+
+\#\#\#\# 4.10.2 SigLIP 2 の部分更新
+
+SigLIP 2 でも EG2 と同じ考え方で部分更新を行った。更新範囲は視覚エンコーダの最後の 2 ブロック＋post-layernorm＋attention pooling head（scope `last_k:vision_model.encoder.layers:2`、probe で確認）、学習可能パラメータは 21,264,384（probe 実測）である。精度はTask 1 0.765 / Task 1-dim 0.734 / Task 2 0.938 で、凍結SigLIP 2 再生成（0.742 / 0.677 / 0.872）とのペア比較では、Task 1-dim で +0.057（CI [+0.019, +0.095]、p = 0.0043）、Task 2 で +0.066（CI [+0.045, +0.087]、p = 5.3e-10）と有意に改善し、Task 1 は +0.023（CI [−0.006, +0.052]、p = 0.142）で有意でなかった。EG2 部分更新 BCE 版との比較では3 タスクとも有意差はなく（p = 0.518 / 0.184 / 0.110）、seed 0 の一点比較では両者は統計的に区別できない。InfoNCE 版との比較では Task 1-dim でのみ InfoNCE が有意に優位（−0.051、p = 0.00042）で、現時点の最良は InfoNCE 版のままである。
+
+改善の内訳は EG2 系と対照的である。凍結 SigLIP 2 は「Yes」寄りのバイアスが強く（Task 1-dim：感度 0.916・特異度0.438）、部分更新はこれを「No」側へ補正する（感度 0.614・特異度 0.854）。特異度の改善幅（+0.416）が感度の悪化幅（−0.302）を上回るため精度は純増している。EG2 部分更新の改善が感度の改善によるものだったのとは逆のパターンであり、部分更新の効き方はエンコーダによって異なる。コスト面でも特筆すべきで、学習は 373.2 秒（0.104 GPU-h、EG2 部分更新の学習の約 1/17）、全工程の合計は 0.210 GPU-h に収まった。ピーク VRAM は probe で 2.07 GB と、計画時の見込み（9〜12 GB）を大きく下回った。
+
+\#\#\#\# 4.10.3 Qwen 追加学習の再学習と制御アブレーション
+
+M4 のアダプタは保存先の削除で失われていたため、M4 と同一条件（QLoRA r16 α32、lr 1e-4、1 epoch、共通 20,000 ペア、seed 13）で再学習し、文字生成と P(Yes) スコアリングを同一モデルで対比した。P(Yes) は Yes/No の初回生成トークンの logits に対するsoftmax で、制御は次の 4 通りである。A: 評価プロンプト（system なし、画像順は render 先）、B: 学習時と一致させたプロンプトと画像順（SYSTEM\_PROMPT＋QUESTION、図面先）、C:検証 2,000 ペアで調整した閾値、D: Task 2 の pairwise P(Yes) argmax（B のプロンプト）。
+
+再学習 FT の文字生成は Task 1 0.744 / Task 1-dim 0.721 /Task 2 0.075（回答率 0.767）で、M4（0.748 / 0.675 / 0.195）と同様に Task 2 で崩壊した。文字ずれ表では one-past が0.887 と M7 の 3 seed（0.599〜0.777）をすべて上回り、1 文字戻すと 0.887 まで回復する。崩壊は再学習でも再現し、むしろ強まった。ただし seed 0 のみの再学習であり、強さの差がseed 変動か再現性の差かは断定できない。
+
+制御評価の結果を表 8 に示す。決定的なのは Task 2 のpairwise P(Yes) argmax で、再学習 FT は 0.972 に達し、文字生成の 0.075 とは正反対である。ZS の argmax（0.765）も文字生成（0.334）を大きく上回る。同一モデル内の直接比較では、argmax が正しい 743 件のうち文字はその 1 つ先に 655 件（88.2%）であり、モデルが選んだ答えを 1 文字ずらして出力していることが確認できた。すなわち *Task 2 の崩壊は識別能力の喪失ではなく、文字への写像（デコード）の問題である*。これは 4.5 節の文字ずれ診断の結論を、同一モデルの選択能力との対比で裏付けたものである。
+
+#figure(
+  table(columns: 6, stroke: none,
+    table.hline(stroke: 0.8pt),
+    [*条件*], align(center)[*Task 1 eval p05 / tuned*], align(center)[*Task 1 train p05 / tuned*], align(center)[*Task 1-dim eval p05 / tuned*], align(center)[*Task 1-dim train p05 / tuned*], align(center)[*Task 2 argmax / 文字生成*],
+    table.hline(stroke: 0.4pt),
+    [FT（再学習）], align(center)[0.747 / 0.756], align(center)[0.815 / 0.815], align(center)[0.728 / 0.746], align(center)[0.799 / 0.799], align(center)[*0.972* / 0.075],
+    [ZS（ベース）], align(center)[0.648 / 0.648], align(center)[0.659 / 0.668], align(center)[0.638 / 0.638], align(center)[0.635 / 0.645], align(center)[0.765 / 0.334],
+    table.hline(stroke: 0.8pt),
+  ),
+  caption: [Qwen 制御評価（seed 0、P(Yes)。p05 は閾値 0.5、tuned は検証チューニング済み閾値）],
+)
+
+二値タスクでは、学習時と一致させたプロンプトと画像順（B）がFT の判定を大きく改善する（Task 1 で 0.747 → 0.815、Task 1-dimで 0.728 → 0.799）。ZS ではほぼ変わらない。FT が学習時のプロンプトと画像順に強く適応していることの証拠である。B ではFT の「No」寄りの偏りも解消される（Task 1 の感度 0.570 →0.834、特異度 0.924 → 0.796）。閾値チューニング（C）の効果は小さい（FT eval で +0.009 / +0.018、train-matched では閾値0.484 が 0.5 とほぼ同じため変化なし）。なお B は Task 2 の文字生成のずれを直すものではない。pairwise 評価は B のプロンプトを使っているにもかかわらず、文字生成は 0.075 のままである。
+
 = 5. 考察
 
 *なぜ部分更新が勝つのか。* 部分更新は、凍結特徴の上にタスク固有の方向へエンコーダ末端だけを動かすため、汎用の視覚表現を壊さずに図面ドメインへの適応が効いたと考えられる。item 単位でも改善がほぼ一方通行（4.6 節）で、seed 変動の小ささと整合する。コストも学習 1.33 GPU 時間 +再抽出 0.87 GPU 時間（seed 0、RTX PRO 4000 Blackwell実測）と、VLM の追加学習より大幅に小さい。L4 での再生成では学習 1.75 GPU 時間 + 再抽出 1.02 GPU 時間（合計 2.77 GPU 時間）であった（機種が違うため M5 の記録と直接比較はしない）。
 
-*なぜ VLM の追加学習が Task 2 で崩れるのか。* 学習データがTask 1 形式の Yes/No ペアのみであったため、4 択の回答形式との対応付けが壊れた。4.5 節の診断では、失敗の主因は選択能力の喪失ではなく「正解より一文字後ろ」を出すラベル対応のずれであり、これは [1] が自らの追加学習モデルで報告した失敗の形と一致する。[1] は LoRA 追加学習について「検証精度は数ポイント改善するがバイアスが強まる」と報告しており、本稿のTask 1 の改善（0.653 → 0.750、ただし clean 層では 0.718）とTask 1-dim の非対称性（肯定項目の落ち込み）はその所見と整合する。なお、train 層で Qwen FT が示した 0.93–0.98 は全件負例の層での特異度であり、学習ペアの記憶の証拠としては読めない（4.9 節）。ただし本稿の条件は学習ペア・採点を統制した再測定であり、[1] の追加学習と同一条件ではない点に注意する。実務的な含意として、複数タスク形式で使う VLM を単一形式のペアで追加学習する場合は、形式の混在（A–D 形式の例を含める）と、形式失敗率に加えて文字ずれの監視が必要である。
+*なぜ VLM の追加学習が Task 2 で崩れるのか。* 学習データがTask 1 形式の Yes/No ペアのみであったため、4 択の回答形式との対応付けが壊れた。4.5 節の診断では、失敗の主因は選択能力の喪失ではなく「正解より一文字後ろ」を出すラベル対応のずれであり、これは [1] が自らの追加学習モデルで報告した失敗の形と一致する。[1] は LoRA 追加学習について「検証精度は数ポイント改善するがバイアスが強まる」と報告しており、本稿のTask 1 の改善（0.653 → 0.750、ただし clean 層では 0.718）とTask 1-dim の非対称性（肯定項目の落ち込み）はその所見と整合する。なお、train 層で Qwen FT が示した 0.93–0.98 は全件負例の層での特異度であり、学習ペアの記憶の証拠としては読めない（4.9 節）。ただし本稿の条件は学習ペア・採点を統制した再測定であり、[1] の追加学習と同一条件ではない点に注意する。実務的な含意として、複数タスク形式で使う VLM を単一形式のペアで追加学習する場合は、形式の混在（A–D 形式の例を含める）と、形式失敗率に加えて文字ずれの監視が必要である。4.10.3 節の制御実験は、この診断を同一モデル内の P(Yes) 対比で直接裏付けた。
 
 *実務家への指針。* 本研究の記録条件の範囲では、記録コストの小さい SigLIP 2 凍結 + 共通 head（0.35 GPU 時間）と、精度最大の部分更新（1.82 GPU 時間）が両端の候補になる。8B 級VLM の追加学習は、本条件ではコスト・精度のどちらでも優位が無かった。ただし外部評価や実運用の遅延・累積費用は測っていないため、この指針は本ベンチマーク内の観察に限る。
+
+*Phase 4 が主結論に加えるもの。* 損失を InfoNCE に変えるだけで Task 1-dim が有意に改善し（4.10.1 節）、部分更新の余地は損失の側にも残っていた。SigLIP 2 の部分更新は EG2 版と統計的に区別できず、しかも学習コストは約 1/17 であったことから（4.10.2 節）、小さいエンコーダでの部分更新は費用対性能の観点で有力な選択肢である。ただしこれらはいずれも seed 0 のみの比較であり、3 seed での再現は今後の課題である。Qwen の制御実験（4.10.3 節）は、Task 2 の崩壊がデコードの問題であることを同一モデル内の対比で決定的に示した。実務的には、4 択の文字出力に頼る評価はモデルの選択能力を過小評価しかねないため、選択能力そのものを測る評価（pairwise スコアリング等）を併記すべきである。
 
 = 6. 制限事項
 
@@ -327,7 +388,9 @@ Qwen 追加学習の解釈は弱めざるを得ない。2026-11-11 のpooled 集
 
 - cumulative\_cost.csv については列名と中身の不整合が記録されていたが、実ファイルが失われており検証はできない。現行の集計スクリプト（M6 実行時と同一版）の列定義は一致しており、フィクスチャ実行では列ずれは再現しなかった（列対応の回帰テストを追加した）。累積費用の図は元データの喪失のため作成できなかった。
 
-- 元の保存済み予測とコスト台帳の一部は、保存先ボリュームの削除により失われた。凍結条件については 2026-12-02 にColab（A100）で特徴を再生成し、seed 0 の精度が M3 の記録とほぼ一致すること（差 +0.001〜+0.017）を確認したうえで、4.1 節・4.3 節・4.9 節の追加分析に用いた。部分更新についても 2026-12-03 に Colab（L4）で再生成し、seed 0 の精度が M5 の記録と ±0.011 以内で一致することを確認したうえで、4.1 節・4.9 節の追加分析に用いた。Qwen 条件の予測は失われたままで再生成しておらず、文字ずれ診断などの Qwen の分析は M4・M6 期の保存済み生成文に基づく。
+- 元の保存済み予測とコスト台帳の一部は、保存先ボリュームの削除により失われた。凍結条件については 2026-12-02 にColab（A100）で特徴を再生成し、seed 0 の精度が M3 の記録とほぼ一致すること（差 +0.001〜+0.017）を確認したうえで、4.1 節・4.3 節・4.9 節の追加分析に用いた。部分更新についても 2026-12-03 に Colab（L4）で再生成し、seed 0 の精度が M5 の記録と ±0.011 以内で一致することを確認したうえで、4.1 節・4.9 節の追加分析に用いた。Qwen 条件の予測は保存先の削除で失われたが、2026-12-08に M4 と同一条件で再学習し、文字生成と P(Yes) 制御評価を同一モデルで実施した（4.10.3 節）。M4・M6 期の文字ずれ診断は再学習でも再現された。ただし再学習は seed 0 のみであり、M4 の 3 seed との比較は留保する。
+
+- Phase 4 の 3 実験はいずれも seed 0 のみであり、3 seed 平均は未測定である。InfoNCE 版と SigLIP 2 部分更新の有意差の判定はseed 0 の一点比較に基づくため、seed 変動の範囲は今後の課題である。
 
 - zero-shot は決定的評価の単一ランであり seed 分散を持たない。重なり分析では同一ランを 3 seed 分に再利用した。
 
@@ -337,9 +400,9 @@ Qwen 追加学習の解釈は弱めざるを得ない。2026-11-11 のpooled 集
 
 = 7. 結論
 
-共通プロトコルと実測コスト記録のもとで適応戦略を比べると、勝者は最大のモデルでも最も高価な手法でもなく、凍結エンコーダの部分更新であった。VLM の追加学習は Yes/Noタスクでは有効でも、学習に使わなかった回答形式のタスクでは、選択能力ではなくラベル対応の形で崩壊しうる。その崩壊は、失敗分類と文字ずれ診断まで行って初めて正しく理解できる。精度の数字だけでなく、コスト記録と失敗の内訳まで含めて初めて、適応戦略の選択は根拠を持てる。本稿の記録一式（予測・コスト・分析コード）はリポジトリで公開する予定である。
+共通プロトコルと実測コスト記録のもとで適応戦略を比べると、勝者は最大のモデルでも最も高価な手法でもなく、凍結エンコーダの部分更新であった。VLM の追加学習は Yes/Noタスクでは有効でも、学習に使わなかった回答形式のタスクでは、選択能力ではなくラベル対応の形で崩壊しうる。その崩壊は、失敗分類と文字ずれ診断まで行って初めて正しく理解できる。Phase 4 の制御実験は、この崩壊がデコードの問題であることを同一モデル内の対比で直接確認した（4.10.3 節）。精度の数字だけでなく、コスト記録と失敗の内訳まで含めて初めて、適応戦略の選択は根拠を持てる。本稿の記録一式（予測・コスト・分析コード）はリポジトリで公開する予定である。
 
-今後の課題として、レビューで指摘された追加実験のうち未実施のものが残る。InfoNCE 損失による部分更新、SigLIP 2 の部分更新、Qwen 追加学習の制御アブレーション（ペア形式での評価、検証で調整した閾値、学習時と一致させた画像順序・システムプロンプト）である。これらは本稿の数値には含めておらず、Qwen 条件の予測の再生成とあわせて今後の課題とする。
+Phase 4 の追加実験（4.10 節）はすべて実施済みである。残る課題は、Phase 4 の 3 実験がいずれも seed 0 のみであることの解消（3 seed での再現）、Qwen の複数 seed での再学習、機種を揃えたコストの厳密比較である。
 
 = データと帰属
 
@@ -421,6 +484,6 @@ Qwen 追加学習の解釈は弱めざるを得ない。2026-11-11 のpooled 集
 
 - 全 run のコスト記録の完全な台帳は results/costs.jsonl に集約していたが、保存先の削除により台帳は失われた。要約は各段階の結果文書にある（ローカル repo のresults/cost\_log.jsonl は検証用ダミー 1 件のみ）。
 
-- 分析コード: scripts/verify\_m7.py、scripts/analyze\_m7.py、scripts/cost\_reading\_m7.py、scripts/analyze\_review\_followup.py（単体テスト 38 件、1 件 skip）。
+- 分析コード: scripts/verify\_m7.py、scripts/analyze\_m7.py、scripts/cost\_reading\_m7.py、scripts/analyze\_review\_followup.py、scripts/analyze\_phase4\_infonce.py、scripts/analyze\_phase4\_siglip2.py、scripts/analyze\_phase4\_qwen.py、scripts/eval\_qwen\_controls.py（単体テスト 73 件、1 件 skip）。
 
 - 本稿の検証: 保存済み予測の全 39 項目の再計算が主比較の報告値と完全一致（詳細はリポジトリの検証結果文書に記録）。

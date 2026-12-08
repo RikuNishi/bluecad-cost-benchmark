@@ -1,0 +1,7 @@
+task,seed,comparison,n_items,both_correct,both_wrong,infonce_only_correct,other_only_correct,accuracy_infonce,accuracy_other,accuracy_difference_infonce_minus_other,ci95_low,ci95_high,mcnemar_exact_p,method
+task1,0,embeddinggemma2_partial_infonce vs embeddinggemma2_partial,1000,719,155,71,55,0.79,0.774,0.016,-0.005978,0.037978,0.181224,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task1_dim,0,embeddinggemma2_partial_infonce vs embeddinggemma2_partial,1000,704,164,81,51,0.785,0.755,0.03,0.007559,0.052441,0.011315,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task2,0,embeddinggemma2_partial_infonce vs embeddinggemma2_partial,1000,927,22,25,26,0.952,0.953,-0.001,-0.014997,0.012997,1.0,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task1,0,embeddinggemma2_partial_infonce vs embeddinggemma2,1000,671,136,119,74,0.79,0.745,0.045,0.017915,0.072085,0.001474,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task1_dim,0,embeddinggemma2_partial_infonce vs embeddinggemma2,1000,586,136,199,79,0.785,0.665,0.12,0.088178,0.151822,4.1130180825912453e-13,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference
+task2,0,embeddinggemma2_partial_infonce vs embeddinggemma2,1000,836,30,116,18,0.952,0.854,0.098,0.07614,0.11986,9.936463771866451e-19,exact two-sided McNemar (binomial on discordant pairs); CI = Wald for paired difference

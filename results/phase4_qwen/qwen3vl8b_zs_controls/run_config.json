@@ -1,0 +1,18 @@
+{
+"adapter": null,
+"batch_size": 1,
+"limit": null,
+"model_id": "Qwen/Qwen3-VL-8B-Instruct",
+"no_token_id": 2753,
+"precision": "bf16",
+"prompt_variants": [
+"eval",
+"train"
+],
+"retrieved_at": {"user_local": "2026-12-08T11:36:11.596+09:00", "user_timezone": "Asia/Tokyo", "utc": "2026-12-08T02:36:11.596Z"},
+"revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+"seed": 13,
+"yes_no": "first-token P(Yes) over Yes/No logits",
+"yes_no_token_form": "plain/plain",
+"yes_token_id": 9454
+}
