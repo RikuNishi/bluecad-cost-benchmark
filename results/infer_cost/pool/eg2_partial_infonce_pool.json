@@ -1,0 +1,15 @@
+{
+  "batch_size": 64,
+  "condition": "eg2_partial_infonce",
+  "encode_loop_seconds": 253.81475138600035,
+  "encoder_revision": "local-sha256:606327406dd3a0295075d7ed0974978cd369decadde62b325669b09c029d2f66",
+  "file_bytes": 8320496,
+  "gpu_hours": 0.07050803967055547,
+  "model_id": "google/embeddinggemma-2",
+  "peak_vram_allocated_gb": 6.44153088,
+  "peak_vram_reserved_gb": 9.317646336,
+  "pool_sha256": "5edfd45f288024867ab9350c9b3a44821a55f8e19ce486481d10c882bd50e302",
+  "pool_size": 2555,
+  "save_seconds": 0.013601023999399333,
+  "total_seconds": 253.82894281399967
+}

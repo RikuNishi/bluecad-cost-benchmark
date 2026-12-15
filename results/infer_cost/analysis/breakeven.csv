@@ -1,0 +1,61 @@
+pair_type,condition_a,condition_b,task,cache_mode,prep_diff_seconds,per_query_saving_seconds,breakeven_n,breakeven_n_encode_only_build,accuracy_diff_a_minus_b,note
+cache_vs_nocache,siglip2_frozen,siglip2_frozen,task1,cache,19.999369019999904,0.006450033991015519,3101,3099,0.0,exact crossing 3100.7
+cache_vs_nocache,siglip2_frozen,siglip2_frozen,task1_dim,cache,19.999369019999904,0.006325730231320447,3162,3160,0.0,exact crossing 3161.6
+cache_vs_nocache,siglip2_frozen,siglip2_frozen,task2,cache,19.999369019999904,0.027801149490009266,720,719,0.0010000000000000009,exact crossing 719.4
+cache_vs_nocache,siglip2_frozen,siglip2_frozen,pooled,cache,19.999369019999904,0.013525637904115078,1479,1478,0.0003333333333332966,exact crossing 1478.6
+cache_vs_nocache,eg2_frozen,eg2_frozen,task1,cache,256.70477414200013,0.0686161044539919,3742,3741,0.0010000000000000009,exact crossing 3741.2
+cache_vs_nocache,eg2_frozen,eg2_frozen,task1_dim,cache,256.70477414200013,0.0689155326413523,3725,3725,-0.0010000000000000009,exact crossing 3724.9
+cache_vs_nocache,eg2_frozen,eg2_frozen,task2,cache,256.70477414200013,0.3657522617456434,702,702,-0.0010000000000000009,exact crossing 701.9
+cache_vs_nocache,eg2_frozen,eg2_frozen,pooled,cache,256.70477414200013,0.1677612996136626,1531,1531,-0.0003333333333332966,exact crossing 1530.2
+cache_vs_nocache,eg2_partial_bce,eg2_partial_bce,task1,cache,254.1314564079994,0.06864245333265717,3703,3703,-0.0020000000000000018,exact crossing 3702.2
+cache_vs_nocache,eg2_partial_bce,eg2_partial_bce,task1_dim,cache,254.1314564079994,0.06900797332465726,3683,3683,0.0020000000000000018,exact crossing 3682.6
+cache_vs_nocache,eg2_partial_bce,eg2_partial_bce,task2,cache,254.1314564079994,0.36703613806799085,693,693,0.0010000000000000009,exact crossing 692.4
+cache_vs_nocache,eg2_partial_bce,eg2_partial_bce,pooled,cache,254.1314564079994,0.16822885490843512,1511,1511,0.00033333333333340764,exact crossing 1510.6
+cache_vs_nocache,eg2_partial_infonce,eg2_partial_infonce,task1,cache,253.82894281399967,0.06859970510632046,3701,3700,0.0,exact crossing 3700.1
+cache_vs_nocache,eg2_partial_infonce,eg2_partial_infonce,task1_dim,cache,253.82894281399967,0.06799114304196821,3734,3734,-0.0020000000000000018,exact crossing 3733.3
+cache_vs_nocache,eg2_partial_infonce,eg2_partial_infonce,task2,cache,253.82894281399967,0.3667524999999999,693,693,0.0020000000000000018,exact crossing 692.1
+cache_vs_nocache,eg2_partial_infonce,eg2_partial_infonce,pooled,cache,253.82894281399967,0.16778111604942952,1513,1513,0.0,exact crossing 1512.9
+cache_vs_nocache,siglip2_partial,siglip2_partial,task1,cache,20.23538078399997,0.006483078203284094,3122,3120,0.0010000000000000009,exact crossing 3121.3
+cache_vs_nocache,siglip2_partial,siglip2_partial,task1_dim,cache,20.23538078399997,0.006304930300987808,3210,3208,-0.0010000000000000009,exact crossing 3209.5
+cache_vs_nocache,siglip2_partial,siglip2_partial,task2,cache,20.23538078399997,0.027816029286320067,728,728,0.0,exact crossing 727.5
+cache_vs_nocache,siglip2_partial,siglip2_partial,pooled,cache,20.23538078399997,0.013534679263530656,1496,1495,0.0,exact crossing 1495.1
+cache_vs_nocache,qwen_zs,qwen_zs,task1,cache,1124.0422582810002,0.032226079237020366,34880,4428,-0.0020000000000000018,exact crossing 34879.9
+cache_vs_nocache,qwen_zs,qwen_zs,task1_dim,cache,1124.0422582810002,0.0418151389606683,26882,3413,-0.006000000000000005,exact crossing 26881.2
+cache_vs_nocache,qwen_zs,qwen_zs,task2,cache,1124.0422582810002,0.1787231284036479,6290,799,-0.0010000000000000009,exact crossing 6289.3
+cache_vs_nocache,qwen_zs,qwen_zs,pooled,cache,1124.0422582810002,0.08425478220044547,13341,1694,-0.0030000000000000027,exact crossing 13341.0
+cache_vs_nocache,qwen_ft,qwen_ft,task1,cache,733.3670160110014,0.03478821784529035,21081,4027,0.0010000000000000009,exact crossing 21080.9
+cache_vs_nocache,qwen_ft,qwen_ft,task1_dim,cache,733.3670160110014,0.042019922903437035,17453,3334,0.0050000000000000044,exact crossing 17452.8
+cache_vs_nocache,qwen_ft,qwen_ft,task2,cache,733.3670160110014,0.18118549876260914,4048,774,0.0040000000000000036,exact crossing 4047.6
+cache_vs_nocache,qwen_ft,qwen_ft,pooled,cache,733.3670160110014,0.08599787983711216,8528,1629,0.0033333333333332993,exact crossing 8527.7
+partial_vs_frozen,eg2_partial_bce,eg2_frozen,task1,nocache,6284.6973550480025,0.0009456901256429118,6645621,,0.029000000000000026,exact crossing 6645620.2
+partial_vs_frozen,eg2_partial_bce,eg2_frozen,task1_dim,nocache,6284.6973550480025,0.0009172239183408148,6851869,,0.08999999999999997,exact crossing 6851868.2
+partial_vs_frozen,eg2_partial_bce,eg2_frozen,task2,nocache,6284.6973550480025,7.24298676620383e-05,86769417,,0.09599999999999997,exact crossing 86769416.5
+partial_vs_frozen,eg2_partial_bce,eg2_frozen,pooled,nocache,6284.6973550480025,0.0006451146372152827,9741986,,0.07166666666666666,exact crossing 9741985.4
+partial_vs_frozen,eg2_partial_bce,eg2_frozen,task1,cache,6282.124037314002,0.0009720390043081867,6462832,,0.026000000000000023,exact crossing 6462831.2
+partial_vs_frozen,eg2_partial_bce,eg2_frozen,task1_dim,cache,6282.124037314002,0.0010096646016457683,6221991,,0.09299999999999997,exact crossing 6221991.0
+partial_vs_frozen,eg2_partial_bce,eg2_frozen,task2,cache,6282.124037314002,0.0013563061900094958,4631789,,0.09799999999999998,exact crossing 4631789.0
+partial_vs_frozen,eg2_partial_bce,eg2_frozen,pooled,cache,6282.124037314002,0.001112669931987817,5645991,,0.07233333333333336,exact crossing 5645990.7
+partial_vs_frozen,eg2_partial_infonce,eg2_frozen,task1,nocache,6175.464139349999,0.0008939245146515062,6908262,,0.04400000000000004,exact crossing 6908261.3
+partial_vs_frozen,eg2_partial_infonce,eg2_frozen,task1_dim,nocache,6175.464139349999,0.0015385436776857164,4013838,,0.121,exact crossing 4013837.4
+partial_vs_frozen,eg2_partial_infonce,eg2_frozen,task2,nocache,6175.464139349999,1.7168460685446085e-05,359698185,,0.09499999999999997,exact crossing 359698184.5
+partial_vs_frozen,eg2_partial_infonce,eg2_frozen,pooled,nocache,6175.464139349999,0.0008165455510075748,7562915,,0.08666666666666667,exact crossing 7562914.4
+partial_vs_frozen,eg2_partial_infonce,eg2_frozen,task1,cache,6172.588308021998,0.0008775251669800727,7034087,,0.04300000000000004,exact crossing 7034086.9
+partial_vs_frozen,eg2_partial_infonce,eg2_frozen,task1_dim,cache,6172.588308021998,0.0006141540783016208,10050554,,0.12,exact crossing 10050553.3
+partial_vs_frozen,eg2_partial_infonce,eg2_frozen,task2,cache,6172.588308021998,0.0010174067150419408,6066983,,0.09799999999999998,exact crossing 6066982.1
+partial_vs_frozen,eg2_partial_infonce,eg2_frozen,pooled,cache,6172.588308021998,0.0008363619867745309,7380284,,0.08699999999999997,exact crossing 7380283.2
+partial_vs_frozen,siglip2_partial,siglip2_frozen,task1,nocache,373.190109637,-8.154503062663201e-05,,,0.026000000000000023,A never catches up on time
+partial_vs_frozen,siglip2_partial,siglip2_frozen,task1_dim,nocache,373.190109637,4.458799635358515e-05,8369744,,0.05999999999999994,exact crossing 8369743.9
+partial_vs_frozen,siglip2_partial,siglip2_frozen,task2,nocache,373.190109637,-4.6651576006598305e-05,,,0.06399999999999995,A never catches up on time
+partial_vs_frozen,siglip2_partial,siglip2_frozen,pooled,nocache,373.190109637,-2.786953675987941e-05,,,0.050000000000000044,A never catches up on time
+partial_vs_frozen,siglip2_partial,siglip2_frozen,task1,cache,373.42612140100005,-4.85008183580566e-05,,,0.027000000000000024,A never catches up on time
+partial_vs_frozen,siglip2_partial,siglip2_frozen,task1_dim,cache,373.42612140100005,2.3788066020945936e-05,15698045,,0.05899999999999994,exact crossing 15698044.6
+partial_vs_frozen,siglip2_partial,siglip2_frozen,task2,cache,373.42612140100005,-3.177177969579566e-05,,,0.06299999999999994,A never catches up on time
+partial_vs_frozen,siglip2_partial,siglip2_frozen,pooled,cache,373.42612140100005,-1.882817734430095e-05,,,0.04966666666666675,A never catches up on time
+qwen_ft_vs_zs,qwen_ft,qwen_zs,task1,nocache,35112.269135304,-0.0005672028336757284,,,0.08599999999999997,A never catches up on time
+qwen_ft_vs_zs,qwen_ft,qwen_zs,task1_dim,nocache,35112.269135304,-0.00019879980309456258,,,0.08299999999999996,A never catches up on time
+qwen_ft_vs_zs,qwen_ft,qwen_zs,task2,nocache,35112.269135304,-0.0011091098049655912,,,-0.246,A never catches up on time
+qwen_ft_vs_zs,qwen_ft,qwen_zs,pooled,nocache,35112.269135304,-0.0006250374805786274,,,-0.025666666666666615,A never catches up on time
+qwen_ft_vs_zs,qwen_ft,qwen_zs,task1,cache,34721.593893034005,0.001994935774594253,17404869,,0.08899999999999997,exact crossing 17404868.0
+qwen_ft_vs_zs,qwen_ft,qwen_zs,task1_dim,cache,34721.593893034005,5.984139674175548e-06,5802269965,,0.09399999999999997,exact crossing 5802269964.2
+qwen_ft_vs_zs,qwen_ft,qwen_zs,task2,cache,34721.593893034005,0.00135326055399565,25657730,,-0.241,exact crossing 25657730.0
+qwen_ft_vs_zs,qwen_ft,qwen_zs,pooled,cache,34721.593893034005,0.0011180601560880632,31055211,,-0.019333333333333313,exact crossing 31055210.9

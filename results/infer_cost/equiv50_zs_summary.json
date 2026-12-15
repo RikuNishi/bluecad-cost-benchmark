@@ -1,0 +1,17 @@
+{
+  "attn_implementation": "sdpa",
+  "cache_source": "cache_file",
+  "condition": "qwen_zs",
+  "first_token_equal_rate": 0.9733333333333334,
+  "generated_equal_rate": 0.9733333333333334,
+  "grid_equal_rate": 1.0,
+  "inference_mode": true,
+  "input_ids_equal_rate": 1.0,
+  "manual_vs_generate_equal_rate": 1.0,
+  "max_deepstack_abs_diff": 0.4609375,
+  "max_image_embeds_abs_diff": 2.361328125,
+  "max_logits_abs_diff": 1.5,
+  "n_items": 150,
+  "pred_equal_rate": 0.9733333333333334,
+  "prefill_logits": "last_position_only (logits_to_keep=1 equivalent)"
+}

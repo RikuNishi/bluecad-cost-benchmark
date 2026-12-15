@@ -1,0 +1,79 @@
+# Inference-cost measurement settings (see docs/INFER_COST_PLAN.md).
+# Seed 0 checkpoints only; no unmeasured values belong in this file.
+
+items_dir: data/official_items
+tasks: [task1, task1_dim, task2]
+cache_modes: [nocache, cache]
+reps: 3
+warmup: 20
+seed: 0
+batch_size: 1
+pool_batch_size: 64
+union_batch_size: 64
+qwen_cache_batch_size: 8
+max_new_tokens: 2000
+power_interval_seconds: 0.05
+idle_power_seconds: 5.0
+checkpoints_root: checkpoints/infer_cost
+pool_expected_size: 2555
+union_expected_size: 36366
+
+conditions:
+  siglip2_frozen:
+    kind: encoder
+    encoder: siglip2
+    model_id: google/siglip2-base-patch16-224
+    revision: 75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2
+    encoder_path:
+    head_path: checkpoints/infer_cost/siglip2_frozen/head.pt
+    frozen: true
+    auxiliary: false
+  eg2_frozen:
+    kind: encoder
+    encoder: embeddinggemma2
+    model_id: google/embeddinggemma-2
+    revision: f9972ac22e696a105c482202646979e33e4b5a1e
+    encoder_path:
+    head_path: checkpoints/infer_cost/eg2_frozen/head.pt
+    frozen: true
+    auxiliary: false
+  eg2_partial_bce:
+    kind: encoder
+    encoder: embeddinggemma2
+    model_id: google/embeddinggemma-2
+    revision: f9972ac22e696a105c482202646979e33e4b5a1e
+    encoder_path: checkpoints/infer_cost/eg2_partial_bce/encoder
+    head_path: checkpoints/infer_cost/eg2_partial_bce/head.pt
+    frozen: false
+    auxiliary: false
+  eg2_partial_infonce:
+    kind: encoder
+    encoder: embeddinggemma2
+    model_id: google/embeddinggemma-2
+    revision: f9972ac22e696a105c482202646979e33e4b5a1e
+    encoder_path: checkpoints/infer_cost/eg2_partial_infonce/encoder
+    head_path: checkpoints/infer_cost/eg2_partial_infonce/head.pt
+    frozen: false
+    auxiliary: true
+  siglip2_partial:
+    kind: encoder
+    encoder: siglip2
+    model_id: google/siglip2-base-patch16-224
+    revision: 75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2
+    encoder_path: checkpoints/infer_cost/siglip2_partial/encoder
+    head_path: checkpoints/infer_cost/siglip2_partial/head.pt
+    frozen: false
+    auxiliary: true
+  qwen_zs:
+    kind: qwen
+    model_id: Qwen/Qwen3-VL-8B-Instruct
+    revision: 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b
+    adapter_path:
+    auxiliary: false
+  qwen_ft:
+    kind: qwen
+    model_id: Qwen/Qwen3-VL-8B-Instruct
+    revision: 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b
+    adapter_path: checkpoints/infer_cost/qwen_ft/adapter
+    expected_adapter_sha256: de39b613f678d8c8918005aa3fda10d472a7e971fb172c7840eb247e5b757bfc
+    auxiliary: false

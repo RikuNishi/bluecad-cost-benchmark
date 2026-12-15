@@ -15,7 +15,11 @@ SRC = Path(__file__).with_name('paper.md')
 OUT = Path(__file__).with_name('paper.typ')
 
 SPAN_FIGURES = {'fig_protocol.png', 'fig_head_detail.png', 'fig_lora_detail.png',
-                'cost_accuracy.png', 'learning_curves.png'}
+                'cost_accuracy.png', 'learning_curves.png',
+                'accuracy_latency_task1.png', 'accuracy_latency_task1_dim.png',
+                'accuracy_latency_task2.png', 'cache_speedup_vram.png',
+                'cumulative_cost_task1.png', 'cumulative_cost_task1_dim.png',
+                'cumulative_cost_task2.png', 'cumulative_cost_pooled.png'}
 
 
 def esc_text(s: str) -> str:
@@ -86,13 +90,16 @@ def parse_table(block):
 
 
 def emit_table(rows, caption):
-    if caption:
-        # Typst auto-prepends the "表 N" supplement to table captions;
-        # drop the md-side "表 N:" prefix so it is not printed twice.
-        caption = re.sub(r'^表\s*\d+\s*[:：]\s*', '', caption)
+    # Plain (breakable) table with a manual caption line: long tables
+    # must split across columns/pages, which #figure cannot do.
+    # The md caption already carries the "表 N:" number.
     ncol = max(len(r) for r in rows)
-    lines = ['#figure(', f'  table(columns: {ncol}, stroke: none,']
-    lines.append('    table.hline(stroke: 0.8pt),')
+    lines = []
+    if caption:
+        lines.append('#par(first-line-indent: 0em)'
+                     f'[#text(size: 8.5pt, weight: "bold")[{inline(caption)}]]')
+    lines.append(f'#table(columns: {ncol}, stroke: none,')
+    lines.append('  table.hline(stroke: 0.8pt),')
     for ri, row in enumerate(rows):
         cells = row + [''] * (ncol - len(row))
         rendered = []
@@ -101,13 +108,12 @@ def emit_table(rows, caption):
             if ri == 0:
                 body = f'*{body}*' if body else ''
             rendered.append(f'[{body}]' if ci == 0 else f'align(center)[{body}]')
-        lines.append('    ' + ', '.join(rendered) + ',')
         if ri == 0:
-            lines.append('    table.hline(stroke: 0.4pt),')
-    lines.append('    table.hline(stroke: 0.8pt),')
-    lines.append('  ),')
-    if caption:
-        lines.append(f'  caption: [{inline(caption)}],')
+            lines.append('  table.header(' + ', '.join(rendered) + '),')
+            lines.append('  table.hline(stroke: 0.4pt),')
+        else:
+            lines.append('  ' + ', '.join(rendered) + ',')
+    lines.append('  table.hline(stroke: 0.8pt),')
     lines.append(')')
     return '\n'.join(lines)
 
@@ -149,6 +155,11 @@ PREAMBLE = r'''#set page(
   above: 0.95em, below: 0.4em,
   text(size: 10pt, weight: "bold")[#it.body],
 )
+#show heading.where(level: 3): it => block(
+  above: 0.8em, below: 0.35em,
+  text(size: 9.5pt, weight: "bold")[#it.body],
+)
+#show table.cell: set text(size: 8pt)
 #set list(indent: 0.4em, body-indent: 0.7em, spacing: 0.45em)
 #set enum(indent: 0.4em, body-indent: 0.7em, spacing: 0.45em)
 #show figure.where(kind: table): set text(size: 8pt)
@@ -213,6 +224,10 @@ def main():
     while j < len(body):
         b = body[j]
         head = b[0].strip()
+        if head.startswith('#### '):
+            out.append(f'=== {inline(head[5:])}')
+            j += 1
+            continue
         if head.startswith('### '):
             out.append(f'= {inline(head[4:])}'.replace('= ', '== ', 1))
             j += 1
