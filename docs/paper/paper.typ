@@ -371,17 +371,17 @@ cache 経路の正しさは等価性チェックで確認した。構築済み�
 図 6–8 にタスク別の精度 × レイテンシ（横軸対数）、表 9 にcache モードの数値を示す。主条件は塗りつぶしマーカー、補助条件は中抜き、cache は三角、nocache は円である。
 
 #place(top, scope: "parent", float: true)[
-  #align(center)[#image("../../results/infer_cost/figures/accuracy_latency_task1.png", width: 82%)]
+  #align(center)[#image("../../results/infer_cost/figures/accuracy_latency_task1.svg", width: 82%)]
   #text(size: 8.5pt)[図 6: Task 1 の精度 vs 平均推論レイテンシ（L4、batch 1、横軸対数、3 反復プール）。]
 ]
 
 #place(top, scope: "parent", float: true)[
-  #align(center)[#image("../../results/infer_cost/figures/accuracy_latency_task1_dim.png", width: 82%)]
+  #align(center)[#image("../../results/infer_cost/figures/accuracy_latency_task1_dim.svg", width: 82%)]
   #text(size: 8.5pt)[図 7: Task 1-dim の精度 vs 平均推論レイテンシ（図 6 と同条件）。]
 ]
 
 #place(top, scope: "parent", float: true)[
-  #align(center)[#image("../../results/infer_cost/figures/accuracy_latency_task2.png", width: 82%)]
+  #align(center)[#image("../../results/infer_cost/figures/accuracy_latency_task2.svg", width: 82%)]
   #text(size: 8.5pt)[図 8: Task 2 の精度 vs 平均推論レイテンシ（図 6 と同条件）。Qwen FT は右下に沈む。]
 ]
 
@@ -421,7 +421,7 @@ Qwen cache の数値には留保が 1 つある。反復 1 では候補embedding
 === 4.11.3 キャッシュ高速化と VRAM
 
 #place(top, scope: "parent", float: true)[
-  #align(center)[#image("../../results/infer_cost/figures/cache_speedup_vram.png", width: 82%)]
+  #align(center)[#image("../../results/infer_cost/figures/cache_speedup_vram.svg", width: 82%)]
   #text(size: 8.5pt)[図 9: cache による平均レイテンシ高速化とピーク VRAM（条件 × タスク）。]
 ]
 
@@ -476,22 +476,22 @@ Qwen cache の数値には留保が 1 つある。反復 1 では候補embedding
 )
 
 #place(top, scope: "parent", float: true)[
-  #align(center)[#image("../../results/infer_cost/figures/cumulative_cost_task1.png", width: 82%)]
+  #align(center)[#image("../../results/infer_cost/figures/cumulative_cost_task1.svg", width: 82%)]
   #text(size: 8.5pt)[図 10: Task 1 の累積コスト（準備コスト + N × 平均レイテンシ）。]
 ]
 
 #place(top, scope: "parent", float: true)[
-  #align(center)[#image("../../results/infer_cost/figures/cumulative_cost_task1_dim.png", width: 82%)]
+  #align(center)[#image("../../results/infer_cost/figures/cumulative_cost_task1_dim.svg", width: 82%)]
   #text(size: 8.5pt)[図 11: Task 1-dim の累積コスト（図 10 と同定義）。]
 ]
 
 #place(top, scope: "parent", float: true)[
-  #align(center)[#image("../../results/infer_cost/figures/cumulative_cost_task2.png", width: 82%)]
+  #align(center)[#image("../../results/infer_cost/figures/cumulative_cost_task2.svg", width: 82%)]
   #text(size: 8.5pt)[図 12: Task 2 の累積コスト（図 10 と同定義）。]
 ]
 
 #place(top, scope: "parent", float: true)[
-  #align(center)[#image("../../results/infer_cost/figures/cumulative_cost_pooled.png", width: 82%)]
+  #align(center)[#image("../../results/infer_cost/figures/cumulative_cost_pooled.svg", width: 82%)]
   #text(size: 8.5pt)[図 13: 3 タスク合算の累積コスト（図 10 と同定義）。]
 ]
 

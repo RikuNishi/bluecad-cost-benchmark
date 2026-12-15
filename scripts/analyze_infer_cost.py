@@ -864,6 +864,16 @@ def cache_comparison(agg):
     return rows
 
 
+def save_fig(fig, fig_dir, stem):
+    """Save a figure as PNG (raster) and SVG (vector, text XML).
+
+    The SVG twin is what the paper references: the GitHub snapshot
+    push only carries UTF-8 text, so PNG figures cannot be pushed.
+    """
+    fig.savefig(fig_dir / f'{stem}.png', dpi=300)
+    fig.savefig(fig_dir / f'{stem}.svg')
+
+
 def plot_scatter(agg, fig_dir):
     import matplotlib
     matplotlib.use('Agg')
@@ -925,7 +935,7 @@ def plot_scatter(agg, fig_dir):
         ax.legend(handles=handles, fontsize=7.5, loc='lower left',
                   framealpha=0.95)
         fig.tight_layout()
-        fig.savefig(fig_dir / f'accuracy_latency_{task}.png', dpi=300)
+        save_fig(fig, fig_dir, f'accuracy_latency_{task}')
         plt.close(fig)
 
 
@@ -960,7 +970,7 @@ def plot_cumulative(agg, prep, pooled_latency, fig_dir):
         ax.grid(True, which='both', alpha=0.25)
         ax.legend(fontsize=7, ncol=2, loc='best', framealpha=0.95)
         fig.tight_layout()
-        fig.savefig(fig_dir / f'cumulative_cost_{task}.png', dpi=300)
+        save_fig(fig, fig_dir, f'cumulative_cost_{task}')
         plt.close(fig)
 
 
@@ -998,7 +1008,7 @@ def plot_cache_vram(cache_rows, fig_dir):
     axes[1].grid(axis='y', alpha=0.25)
     axes[1].legend()
     fig.tight_layout()
-    fig.savefig(fig_dir / 'cache_speedup_vram.png', dpi=300)
+    save_fig(fig, fig_dir, 'cache_speedup_vram')
     plt.close(fig)
 
 
@@ -1168,7 +1178,7 @@ def write_report(path, agg, cache_rows, prep_rows, breakevens, agreement,
     lines.append('')
     for task in TASKS:
         lines.append(f'![Accuracy vs latency {task}]'
-                     f'(../results/infer_cost/figures/accuracy_latency_{task}.png)')
+                     f'(../results/infer_cost/figures/accuracy_latency_{task}.svg)')
         lines.append('')
     for task in TASKS:
         lines.append(f'#### {task}')
@@ -1197,7 +1207,7 @@ def write_report(path, agg, cache_rows, prep_rows, breakevens, agreement,
     lines.append('### 3.2 キャッシュ高速化と VRAM')
     lines.append('')
     lines.append('![Cache speedup and VRAM]'
-                 '(../results/infer_cost/figures/cache_speedup_vram.png)')
+                 '(../results/infer_cost/figures/cache_speedup_vram.svg)')
     lines.append('')
     rows = []
     for r in cache_rows:
@@ -1245,7 +1255,7 @@ def write_report(path, agg, cache_rows, prep_rows, breakevens, agreement,
     lines.append('')
     for task in (*TASKS, 'pooled'):
         lines.append(f'![Cumulative cost {task}]'
-                     f'(../results/infer_cost/figures/cumulative_cost_{task}.png)')
+                     f'(../results/infer_cost/figures/cumulative_cost_{task}.svg)')
         lines.append('')
     lines.append('#### cache vs nocache の損益分岐 N')
     lines.append('')
@@ -1353,7 +1363,7 @@ def write_report(path, agg, cache_rows, prep_rows, breakevens, agreement,
     lines.append('```')
     lines.append('')
     lines.append('出力: `results/infer_cost/analysis/`（検証・集計・損益分岐 CSV と '
-                 '`verification_summary.json`）、`results/infer_cost/figures/`（PNG）、'
+                 '`verification_summary.json`）、`results/infer_cost/figures/`（PNG / SVG）、'
                  '本書。測定スクリプトは `scripts/measure_infer_cost.py` と '
                  '`scripts/measure_infer_cost_qwen.py`、プロトコルは '
                  '`docs/INFER_COST_PLAN.md` にある。')

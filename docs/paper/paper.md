@@ -945,15 +945,15 @@ nocache 精度は再生成 seed 0 の値と最大 0.003 の範囲で
 cache モードの数値を示す。主条件は塗りつぶしマーカー、
 補助条件は中抜き、cache は三角、nocache は円である。
 
-![Task 1 の精度と推論レイテンシ](../../results/infer_cost/figures/accuracy_latency_task1.png)
+![Task 1 の精度と推論レイテンシ](../../results/infer_cost/figures/accuracy_latency_task1.svg)
 
 *図 6: Task 1 の精度 vs 平均推論レイテンシ（L4、batch 1、横軸対数、3 反復プール）。*
 
-![Task 1-dim の精度と推論レイテンシ](../../results/infer_cost/figures/accuracy_latency_task1_dim.png)
+![Task 1-dim の精度と推論レイテンシ](../../results/infer_cost/figures/accuracy_latency_task1_dim.svg)
 
 *図 7: Task 1-dim の精度 vs 平均推論レイテンシ（図 6 と同条件）。*
 
-![Task 2 の精度と推論レイテンシ](../../results/infer_cost/figures/accuracy_latency_task2.png)
+![Task 2 の精度と推論レイテンシ](../../results/infer_cost/figures/accuracy_latency_task2.svg)
 
 *図 8: Task 2 の精度 vs 平均推論レイテンシ（図 6 と同条件）。Qwen FT は右下に沈む。*
 
@@ -1010,7 +1010,7 @@ ZS Task 2 は反復 1 の 605.5 ms に対し反復 2–3 は 573.7 ms
 
 #### 4.11.3 キャッシュ高速化と VRAM
 
-![キャッシュ高速化と VRAM](../../results/infer_cost/figures/cache_speedup_vram.png)
+![キャッシュ高速化と VRAM](../../results/infer_cost/figures/cache_speedup_vram.svg)
 
 *図 9: cache による平均レイテンシ高速化とピーク VRAM（条件 × タスク）。*
 
@@ -1076,19 +1076,19 @@ Qwen の 18.13 GB とは桁が違う。Qwen のキャッシュファイルは
 | Qwen ZS | 0.0 | 1,124.0 (142.7) | 1,124.0 | 34,880 | 26,882 | 6,290 |
 | Qwen FT | 35,112.3 | 733.4 (140.1) | 35,845.6 | 21,081 | 17,453 | 4,048 |
 
-![Task 1 の累積コスト](../../results/infer_cost/figures/cumulative_cost_task1.png)
+![Task 1 の累積コスト](../../results/infer_cost/figures/cumulative_cost_task1.svg)
 
 *図 10: Task 1 の累積コスト（準備コスト + N × 平均レイテンシ）。*
 
-![Task 1-dim の累積コスト](../../results/infer_cost/figures/cumulative_cost_task1_dim.png)
+![Task 1-dim の累積コスト](../../results/infer_cost/figures/cumulative_cost_task1_dim.svg)
 
 *図 11: Task 1-dim の累積コスト（図 10 と同定義）。*
 
-![Task 2 の累積コスト](../../results/infer_cost/figures/cumulative_cost_task2.png)
+![Task 2 の累積コスト](../../results/infer_cost/figures/cumulative_cost_task2.svg)
 
 *図 12: Task 2 の累積コスト（図 10 と同定義）。*
 
-![3 タスク合算の累積コスト](../../results/infer_cost/figures/cumulative_cost_pooled.png)
+![3 タスク合算の累積コスト](../../results/infer_cost/figures/cumulative_cost_pooled.svg)
 
 *図 13: 3 タスク合算の累積コスト（図 10 と同定義）。*
 

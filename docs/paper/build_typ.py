@@ -14,12 +14,13 @@ from pathlib import Path
 SRC = Path(__file__).with_name('paper.md')
 OUT = Path(__file__).with_name('paper.typ')
 
-SPAN_FIGURES = {'fig_protocol.png', 'fig_head_detail.png', 'fig_lora_detail.png',
-                'cost_accuracy.png', 'learning_curves.png',
-                'accuracy_latency_task1.png', 'accuracy_latency_task1_dim.png',
-                'accuracy_latency_task2.png', 'cache_speedup_vram.png',
-                'cumulative_cost_task1.png', 'cumulative_cost_task1_dim.png',
-                'cumulative_cost_task2.png', 'cumulative_cost_pooled.png'}
+# Figure stems (extension-agnostic: PNG and SVG twins both span).
+SPAN_FIGURES = {'fig_protocol', 'fig_head_detail', 'fig_lora_detail',
+                'cost_accuracy', 'learning_curves',
+                'accuracy_latency_task1', 'accuracy_latency_task1_dim',
+                'accuracy_latency_task2', 'cache_speedup_vram',
+                'cumulative_cost_task1', 'cumulative_cost_task1_dim',
+                'cumulative_cost_task2', 'cumulative_cost_pooled'}
 
 
 def esc_text(s: str) -> str:
@@ -127,7 +128,7 @@ def emit_figure(block, caption_block):
         if raw.startswith('*') and raw.endswith('*'):
             raw = raw[1:-1]
         caption = raw
-    name = Path(path).name
+    name = Path(path).stem
     span = name in SPAN_FIGURES
     body = f'#image("{path}", width: {"82" if span else "100"}%)'
     cap = f'\n  #text(size: 8.5pt)[{inline(caption)}]' if caption else ''

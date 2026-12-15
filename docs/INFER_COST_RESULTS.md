@@ -46,11 +46,11 @@ BlueCAD 推論コスト実験の検証済み結果。測定は 2026-12-14〜15 �
 
 図はタスク別散布図（横軸対数）である。主条件は塗りつぶし、補助条件は中抜きマーカー、cache は三角、nocache は円で示した。
 
-![Accuracy vs latency task1](../results/infer_cost/figures/accuracy_latency_task1.png)
+![Accuracy vs latency task1](../results/infer_cost/figures/accuracy_latency_task1.svg)
 
-![Accuracy vs latency task1_dim](../results/infer_cost/figures/accuracy_latency_task1_dim.png)
+![Accuracy vs latency task1_dim](../results/infer_cost/figures/accuracy_latency_task1_dim.svg)
 
-![Accuracy vs latency task2](../results/infer_cost/figures/accuracy_latency_task2.png)
+![Accuracy vs latency task2](../results/infer_cost/figures/accuracy_latency_task2.svg)
 
 #### task1
 
@@ -113,7 +113,7 @@ Qwen cache の rep1 は候補 embedding の転送がコールドなため平均�
 
 ### 3.2 キャッシュ高速化と VRAM
 
-![Cache speedup and VRAM](../results/infer_cost/figures/cache_speedup_vram.png)
+![Cache speedup and VRAM](../results/infer_cost/figures/cache_speedup_vram.svg)
 
 | 条件 | タスク | 平均高速化 | 削減 % | P95 高速化 | 精度差 | VRAM nocache GB | VRAM cache GB | VRAM 差 GB |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -155,13 +155,13 @@ Qwen cache の rep1 は候補 embedding の転送がコールドなため平均�
 
 Qwen キャッシュ構築は 21.43 GB の safetensors 書込みが支配的で、エンコード自体は約 140 秒である。実運用準備コストには書込み込みの実測総時間を用いた。埋め込みをメモリ常駐させる運用では構築費は encode 分まで下がり、損益分岐 N も下がる（感度は `breakeven.csv` の encode-only 列）。
 
-![Cumulative cost task1](../results/infer_cost/figures/cumulative_cost_task1.png)
+![Cumulative cost task1](../results/infer_cost/figures/cumulative_cost_task1.svg)
 
-![Cumulative cost task1_dim](../results/infer_cost/figures/cumulative_cost_task1_dim.png)
+![Cumulative cost task1_dim](../results/infer_cost/figures/cumulative_cost_task1_dim.svg)
 
-![Cumulative cost task2](../results/infer_cost/figures/cumulative_cost_task2.png)
+![Cumulative cost task2](../results/infer_cost/figures/cumulative_cost_task2.svg)
 
-![Cumulative cost pooled](../results/infer_cost/figures/cumulative_cost_pooled.png)
+![Cumulative cost pooled](../results/infer_cost/figures/cumulative_cost_pooled.svg)
 
 #### cache vs nocache の損益分岐 N
 
@@ -293,4 +293,4 @@ cache 時の gross は SigLIP 2 系 約 0.65 J/query、EG2 系 約 6.6 J/query�
 python scripts/analyze_infer_cost.py
 ```
 
-出力: `results/infer_cost/analysis/`（検証・集計・損益分岐 CSV と `verification_summary.json`）、`results/infer_cost/figures/`（PNG）、本書。測定スクリプトは `scripts/measure_infer_cost.py` と `scripts/measure_infer_cost_qwen.py`、プロトコルは `docs/INFER_COST_PLAN.md` にある。
+出力: `results/infer_cost/analysis/`（検証・集計・損益分岐 CSV と `verification_summary.json`）、`results/infer_cost/figures/`（PNG / SVG）、本書。測定スクリプトは `scripts/measure_infer_cost.py` と `scripts/measure_infer_cost_qwen.py`、プロトコルは `docs/INFER_COST_PLAN.md` にある。
