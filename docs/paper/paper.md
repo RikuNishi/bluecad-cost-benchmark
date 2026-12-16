@@ -32,13 +32,12 @@ answers negative items almost perfectly (0.85–0.97) while positive
 items drop to 0.40–0.56. Frozen encoders with the common head remain
 competitive at lower recorded cost (0.35–1.12 GPU-hours per run
 under our recording conventions, against 1.82 for the partial
-update and 4.38 for the QLoRA fine-tune). Inference costs tell a
-different story. On the RTX 4090, Qwen processed 3,000 questions
+update and 4.38 for the QLoRA fine-tune). On the RTX 4090, Qwen processed 3,000 questions
 in 633.6 s before and 621.2 s after fine-tuning (seed 0).
 Training alone took 10,979.2 s. Encoder evaluation used cached
 features for both inputs. The extraction logs combine training,
-validation and test images, so we cannot rank the models by
-end-to-end inference time for new drawings. We also disclose and
+validation and test images, so these logs alone cannot establish
+end-to-end inference times for new drawings. We also disclose and
 quantify an overlap between our training pairs and the official
 evaluation items (Section 4.9). The overlap strata consist
 entirely of negative items, so pooled stratum comparisons are
@@ -63,6 +62,30 @@ control ablations shows the Task 2 collapse is a decoding
 problem, not a loss of selection ability: the retrained model's
 pairwise P(Yes) argmax reaches 0.972 on Task 2 while its letter
 generation scores 0.075.
+
+We additionally re-measure deployment inference cost on a single
+NVIDIA L4 (batch size 1, 20 warmup queries, three repetitions of
+all 1,000 items per task, seed-0 checkpoints only), comparing an
+end-to-end no-cache mode against a cache mode in which candidate
+features are precomputed (for Qwen, only vision embeddings are
+cached; LLM prefill still runs per query). The accuracy–latency
+frontier lies entirely with the encoders: the InfoNCE partial
+update reaches 0.790 / 0.784 / 0.952 at about 111 ms per query
+with caching (2.27 GB peak VRAM, 6.6 J/query), and the SigLIP 2
+partial update reaches 0.766 / 0.736 / 0.939 at about 15 ms
+(0.82 GB, 0.65 J/query), while Qwen needs 354–584 ms and up to
+18.13 GB without exceeding encoder accuracy on any task. Caching
+speeds up encoder Task 2 by up to 4.31× but Qwen Task 2 by only
+1.31×, because prefill (442 ms) dominates once vision
+computation is removed. In cumulative terms, training GPU-hours
+become preparation cost: the encoder cache pays for itself after
+about 700 Task 2 queries, partial updating buys accuracy
+(+0.098 on Task 2 for EmbeddingGemma 2) at essentially unchanged
+latency rather than speed, and Qwen fine-tuning's 35,112 s of
+preparation is never recovered in time. Cache and no-cache
+predictions agree on 97.13% (zero-shot) and 99.07% (fine-tuned)
+of Qwen items; the flips are near-tie BF16 batch-shape noise and
+change accuracy by at most 0.006.
 
 **Keywords:** CAD, engineering drawings, benchmark, compute cost,
 vision-language models, failure analysis
@@ -124,6 +147,18 @@ Recall@1、未知の場合で 43% にとどまり、6 つの zero-shot
    実験では、再学習モデルの 4 択 pairwise argmax が
    0.972 に達し、Task 2 の崩壊が選択能力の喪失ではなく文字への
    写像の問題であることを同一モデル内の対比で確認した。
+6. **実運用推論コストの同一 GPU 測定（4.11 節）。** 学習込み
+   GPU 時間とは別に、同一 L4・batch 1 で 1 クエリあたりの
+   レイテンシ・VRAM・エネルギーを、候補特徴の事前計算
+   （cache）の有無で測った。精度とレイテンシのフロンティアは
+   エンコーダ側にあり、EG2 部分更新（InfoNCE）は cache 時
+   約 111 ms で 0.790 / 0.784 / 0.952、SigLIP 2 部分更新は
+   約 15 ms で 0.766 / 0.736 / 0.939 に達する。Qwen は
+   354–584 ms を要し、どのタスクでもエンコーダの精度を
+   超えない。累積コストでは学習 GPU 時間は準備コストとなり、
+   エンコーダのキャッシュは Task 2 で約 700 クエリで
+   回収できる一方、Qwen 追加学習の準備 35,112 秒は時間面では
+   回収できない。
 
 ## 2. 関連研究
 
@@ -157,6 +192,9 @@ Qwen3-VL 8B [6] を用いた。
 本稿では全 run に同一形式のコスト記録（GPU 機種、wall 時間、
 GPU 時間、ピーク VRAM、バッチサイズ、精度、処理件数）を義務付け、
 学習を除いた評価時間と、学習を含む実験総時間を区別する。
+さらに、同一 GPU 上で 1 クエリあたりの推論コスト
+（レイテンシ・VRAM・エネルギー）を測り、学習やキャッシュ構築の
+準備コストを含めた累積コストを算出する（4.11 節）。
 
 ## 3. 方法
 
@@ -297,7 +335,7 @@ multiple_letters（複数の候補文字）、parsed_but_wrong
 
 全 run（特徴抽出・学習・推論）にコスト記録を付けた: GPU 機種、
 wall 時間、GPU 時間、ピーク VRAM、バッチサイズ、精度区分、
-処理件数。推論コストは学習を除いた評価工程の経過時間で示す。
+処理件数。主比較では学習を除いた評価工程の経過時間を示す。
 Qwen は画像読込・前処理・生成・採点・保存と初回のモデル読込を含む。
 エンコーダは図面と候補の保存済み特徴を使い、特徴転送・分類器による
 判定・採点・保存を含む。両方式の速度比は求めない。
@@ -315,6 +353,19 @@ GPU 時間の配賦であり、条件間で共有された抽出を seed ごと�
 工程内訳）は 4.2 節の表 2 に示す。集計スクリプトの不備と
 台帳の一部喪失については 6 節に記す。
 
+推論コストについては、学習込み GPU 時間とは別に、同一 GPU
+（NVIDIA L4）で 1 クエリあたりの実運用コストを測定した
+（4.11 節）。nocache は画像の読込から回答までの End-to-End、
+cache は候補特徴を事前計算した状態で未知の図面 1 枚から
+回答までを測る。計測は CUDA 同期付きの per-query 計測で、
+ウォームアップ 20 クエリを除外し、全 1,000 問を 3 反復した。
+電力は NVML の電力サンプリングを積分して J/query を求め、
+アイドル電力を引いた net と引かない gross の両方を記録した。
+モデルロード時間は推論時間と準備コストの双方から分離して
+記録した。Qwen 条件で用いたアダプタは SHA-256 で同定し、
+対象モジュールの照合とマージ前後の logits 差による
+アダプタ効果のスモーク検証を通したものだけを測定に用いた。
+
 ### 3.6 実装と検証
 
 実験コード・設定・manifest は公開予定のリポジトリ
@@ -325,6 +376,10 @@ GPU 時間の配賦であり、条件間で共有された抽出を seed ごと�
 一致を検証し、全て一致した。本稿の分析は再推論ではなく、この
 保存済み予測のみから行った。なお、この検証の対象は予測由来
 の指標であり、コスト記録や画像内容そのものは含まない。
+推論コスト測定（4.11 節）については、全 126 ブロックの
+per-query 行から精度・回答率・レイテンシを再計算し、
+保存済みサマリと一致することを確認した（最大絶対差は精度で
+1.4e-17、レイテンシで 5.7e-14 ms）。
 ただし、保存先の削除で予測の一部が失われた後の追加分析
 （4.1 節の McNemar 検定、4.3 節のコサインベースライン、
 4.9 節の交絡除去、4.10 節の Phase 4 比較）については、再生成した凍結特徴と
@@ -407,7 +462,8 @@ Task 1 で 120 / 91、Task 1-dim で 185 / 95、Task 2 で
 1.7 秒（RTX PRO 4000 Blackwell）だった。別計測の特徴抽出は
 学習・検証・評価の計 36,366 画像が対象で、所要時間は順に
 592 / 1,820 / 3,130 秒。評価画像のみの抽出時間は切り分けられず、
-新規図面の入力から回答までの速度順位は不明である。
+この記録だけでは新規図面の入力から回答までの速度順位は分からない。
+同一 GPU での追加計測結果を 4.11 節に示す。
 
 ![精度 vs 実験総時間](../../results/m7/figures/cost_accuracy.png)
 
@@ -415,7 +471,11 @@ Task 1 で 120 / 91、Task 1-dim で 185 / 95、Task 2 で
 部分更新が左上の効率フロンティアに位置し、Qwen FT は Task 2 で
 右下に沈む。*
 
-### 4.2 費用対性能の読み
+### 4.2 実験総時間と精度の比較
+
+本節の GPU 時間は、学習・特徴抽出・全タスク評価を含む
+実験総時間である。4.11 節では同一 GPU で推論コストを測定し、
+運用開始までの準備コストと合わせて累積コストを比較する。
 
 本節の読みは、本研究の記録規約（機種混在・配賦規約を含む）の
 下での記述的な観察であり、運用上の最適性を一般化するものでは
@@ -838,6 +898,289 @@ FT の「No」寄りの偏りも解消される（Task 1 の感度 0.570 →
 プロンプトを使っているにもかかわらず、文字生成は 0.075 の
 ままである。
 
+### 4.11 推論コスト（実運用コスト）
+
+4.2 節の実験総時間には全タスクの評価時間も含まれる。
+実運用での累積コストは、モデルやキャッシュの準備にかかる時間と、
+運用開始後に処理するクエリ数に依存する。そこで本節では
+同一 GPU 上で 1 クエリあたりのコストを測り、準備コストと
+合わせた累積比較まで行う。測定は 2026-12-14〜15 に
+Colab の NVIDIA L4 で実施した。
+
+#### 4.11.1 測定プロトコル
+
+条件は主比較の 5 条件（SigLIP 2 凍結、EG2 凍結、
+EG2 部分更新 BCE、Qwen ZS、Qwen FT）に、Phase 4 の
+EG2 部分更新 InfoNCE と SigLIP 2 部分更新を補助条件として
+加えた 7 条件である。チェックポイントは seed 0 のみを用いた
+（Qwen の LoRA 学習 seed は 13）。レイテンシの seed 依存性は
+小さいと考えられるが、精度の点は seed 0 の値であり、
+3 seed 平均（表 1）とは別物である。全条件を同一 L4・
+batch size 1（1 クエリ）で測り、ウォームアップ 20 クエリを
+除外して全 1,000 問を 3 反復した。計測は CUDA 同期付きの
+per-query 計測で、段階別内訳（読込・前処理・エンコード・
+prefill・decode 等）も記録した。電力は NVML サンプリングの
+積分による J/query で、アイドル電力を差し引かない gross を
+主比較とし、net は参考とする（アイドル電力は条件の起動ごとに
+測られ 29.1〜35.6 W と揃わないため、net の条件間比較には
+留保が付く）。全 126 ブロック（7 条件 × 3 タスク × 2 モード
+× 3 反復）が完了し、per-query 行からの再計算は保存済み
+サマリと一致した。反復間の予測は全組合せで完全一致し、
+測定は決定的であった。Qwen FT のアダプタは SHA-256 で同定し、
+対象 369 モジュールの照合とマージ前後の logits 差による
+アダプタ効果のスモーク検証を通したものだけを用いた。
+
+2 つのモードを測った。**nocache** はクエリの全画像
+（Task 1 系 2 枚、Task 2 は 5 枚）の読込・前処理・
+エンコードから回答までの End-to-End である。**cache** は
+候補レンダリング 2,555 種（評価 item のレンダリング union）を
+事前計算した状態で、未知の図面 1 枚から回答までを測る。
+エンコーダでは候補特徴を GPU 常駐させ図面だけをエンコード
+する。Qwen では候補の vision embedding（image_embeds と
+DeepStack 特徴）を事前計算し、図面の vision 計算と LLM の
+prefill 全体・decode は毎クエリ実行する。Task 2 の
+プロンプトでは図面が候補より前に置かれるため候補の KV を
+図面間で再利用できず、Qwen cache が省くのは候補画像の
+vision tower 計算のみである。
+
+cache 経路の正しさは等価性チェックで確認した。構築済み
+キャッシュを用いた 150 項目/条件の検査で、input_ids・
+image_grid_thw・手動 decode と model.generate の一致率は
+ZS・FT とも 1.0、logits の cosine 最小値は ZS 0.999192・
+FT 0.999077 であった。組み立て（位置・順序・DeepStack）の
+誤りではない。一方、本測定の cache/nocache 予測一致率は
+ZS 0.9713・FT 0.9907 で、反転が残る。反転項目は競合
+マージンが 0.75 以下（BF16 logit の 3 ULP 以下）の近接同点に
+集中しており、nocache の一括 vision 計算と cache の
+事前計算との GEMM 形状差による BF16 丸め差と解釈できる。
+反転は cache 正解と nocache 正解がほぼ相殺し、精度差は
+最大 0.006 に収まった。したがって cache の精度は cache
+経路自体の実測値として報告し、nocache の値で置き換えない。
+ビット一致を強制するために nocache を画像単位の vision
+計算へ変えることは、通常の生成経路から離れるため行わな
+かった。エンコーダでも同じ数値差があり、推論測定の
+nocache 精度は再生成 seed 0 の値と最大 0.003 の範囲で
+一致した（Qwen FT は Phase 4-2 の再学習値と最大 0.002 の差）。
+
+#### 4.11.2 精度とレイテンシ
+
+図 6–8 にタスク別の精度 × レイテンシ（横軸対数）、表 9 に
+cache モードの数値を示す。主条件は塗りつぶしマーカー、
+補助条件は中抜き、cache は三角、nocache は円である。
+
+![Task 1 の精度と推論レイテンシ](../../results/infer_cost/figures/accuracy_latency_task1.svg)
+
+*図 6: Task 1 の精度 vs 平均推論レイテンシ（L4、batch 1、横軸対数、3 反復プール）。*
+
+![Task 1-dim の精度と推論レイテンシ](../../results/infer_cost/figures/accuracy_latency_task1_dim.svg)
+
+*図 7: Task 1-dim の精度 vs 平均推論レイテンシ（図 6 と同条件）。*
+
+![Task 2 の精度と推論レイテンシ](../../results/infer_cost/figures/accuracy_latency_task2.svg)
+
+*図 8: Task 2 の精度 vs 平均推論レイテンシ（図 6 と同条件）。Qwen FT は右下に沈む。*
+
+**表 9: 推論コスト（cache モード、L4、3 反復プール 3,000 クエリ。精度は全問分母、回答率は Task 2 の Qwen ZS 0.958 / Qwen FT 0.767、他はすべて 1.0）**
+
+| 条件 | タスク | 精度 | 平均 ms | P95 ms | qps | ピーク VRAM GB | gross J/query |
+|---|---|---|---|---|---|---|---|
+| SigLIP 2 凍結 | Task 1 | 0.739 | 14.9 | 16.5 | 66.84 | 0.82 | 0.65 |
+| SigLIP 2 凍結 | Task 1-dim | 0.677 | 15.1 | 16.7 | 65.94 | 0.82 | 0.65 |
+| SigLIP 2 凍結 | Task 2 | 0.876 | 15.0 | 16.4 | 66.68 | 0.82 | 0.64 |
+| EG2 凍結 | Task 1 | 0.747 | 111.9 | 117.5 | 8.94 | 2.27 | 6.62 |
+| EG2 凍結 | Task 1-dim | 0.664 | 112.0 | 117.1 | 8.93 | 2.27 | 6.64 |
+| EG2 凍結 | Task 2 | 0.854 | 112.1 | 119.6 | 8.92 | 2.27 | 6.64 |
+| EG2 部分更新 (BCE) | Task 1 | 0.773 | 110.9 | 117.3 | 9.01 | 2.27 | 6.61 |
+| EG2 部分更新 (BCE) | Task 1-dim | 0.757 | 111.0 | 118.6 | 9.01 | 2.27 | 6.62 |
+| EG2 部分更新 (BCE) | Task 2 | 0.952 | 110.8 | 116.9 | 9.03 | 2.27 | 6.54 |
+| EG2 部分更新 (InfoNCE) | Task 1 | 0.790 | 111.0 | 118.3 | 9.01 | 2.27 | 6.61 |
+| EG2 部分更新 (InfoNCE) | Task 1-dim | 0.784 | 111.4 | 119.1 | 8.98 | 2.27 | 6.62 |
+| EG2 部分更新 (InfoNCE) | Task 2 | 0.952 | 111.1 | 117.3 | 9.00 | 2.27 | 6.61 |
+| SigLIP 2 部分更新 | Task 1 | 0.766 | 15.0 | 16.3 | 66.62 | 0.82 | 0.65 |
+| SigLIP 2 部分更新 | Task 1-dim | 0.736 | 15.1 | 16.5 | 66.04 | 0.82 | 0.65 |
+| SigLIP 2 部分更新 | Task 2 | 0.939 | 15.0 | 16.5 | 66.54 | 0.82 | 0.64 |
+| Qwen ZS | Task 1 | 0.656 | 363.6 | 386.1 | 2.75 | 17.77 | 25.46 |
+| Qwen ZS | Task 1-dim | 0.630 | 353.9 | 359.7 | 2.82 | 17.77 | 25.12 |
+| Qwen ZS | Task 2 | 0.320 | 584.3 | 636.5 | 1.71 | 18.01 | 41.30 |
+| Qwen FT | Task 1 | 0.745 | 361.6 | 385.6 | 2.76 | 17.77 | 25.38 |
+| Qwen FT | Task 1-dim | 0.724 | 353.9 | 359.6 | 2.82 | 17.77 | 25.13 |
+| Qwen FT | Task 2 | 0.079 | 583.0 | 629.8 | 1.71 | 18.01 | 41.19 |
+
+読み取りは 3 点ある。第一に、精度とレイテンシのフロンティアは
+エンコーダ側にある。EG2 部分更新 InfoNCE は cache 時
+約 111 ms で 0.790 / 0.784 / 0.952 と全タスク最高であり、
+Qwen FT（354–583 ms）の精度（0.745 / 0.724 / 0.079）を
+全タスクで上回る。主比較の 3 seed 結論（部分更新が最良）は、
+推論コスト軸でも、seed 0 の点比較でも保たれる。第二に、
+SigLIP 2 部分更新は約 15 ms・0.82 GB・0.65 J/query で
+0.766 / 0.736 / 0.939 を出し、低レイテンシ側のフロンティアを
+占める。EG2 部分更新との精度差は Task 2 で 0.013、
+レイテンシ差は約 7.4 倍である。第三に、Qwen は精度・
+レイテンシ・VRAM・エネルギーのいずれでもエンコーダに
+勝てない。cache 時でも 354–584 ms、ピーク VRAM 18.01 GB
+（nocache 18.13 GB）、gross 25–41 J/query であり、
+EG2 部分更新比でレイテンシ約 3.2–5.3 倍、VRAM 約 8 倍、
+エネルギー約 3.8–6.3 倍である。Qwen FT の Task 2 は本測定でも
+0.075 / 0.079（回答率 0.768 / 0.767）と崩壊し、4.10.3 節の
+署名を再現した。
+
+Qwen cache の数値には留保が 1 つある。反復 1 では候補
+embedding の転送がコールドなため平均が押し上げられており、
+ZS Task 2 は反復 1 の 605.5 ms に対し反復 2–3 は 573.7 ms
+である。表 9 はプロトコルどおり 3 反復プール値であり、
+定常状態のレイテンシは反復 2–3 が代表する。P95 も反復 1 の
+影響を受ける。
+
+#### 4.11.3 キャッシュ高速化と VRAM
+
+![キャッシュ高速化と VRAM](../../results/infer_cost/figures/cache_speedup_vram.svg)
+
+*図 9: cache による平均レイテンシ高速化とピーク VRAM（条件 × タスク）。*
+
+**表 10: cache vs nocache の比較（高速化は平均レイテンシの比、精度差は cache − nocache）**
+
+| 条件 | タスク | 高速化 | 削減 % | 精度差 | VRAM nocache GB | VRAM cache GB |
+|---|---|---|---|---|---|---|
+| SigLIP 2 凍結 | Task 1 | 1.43 | 30.2 | +0.000 | 0.80 | 0.82 |
+| SigLIP 2 凍結 | Task 1-dim | 1.42 | 29.5 | +0.000 | 0.80 | 0.82 |
+| SigLIP 2 凍結 | Task 2 | 2.86 | 65.0 | +0.001 | 0.82 | 0.82 |
+| EG2 凍結 | Task 1 | 1.61 | 38.0 | +0.001 | 1.78 | 2.27 |
+| EG2 凍結 | Task 1-dim | 1.62 | 38.1 | -0.001 | 1.78 | 2.27 |
+| EG2 凍結 | Task 2 | 4.26 | 76.5 | -0.001 | 2.27 | 2.27 |
+| EG2 部分更新 (BCE) | Task 1 | 1.62 | 38.2 | -0.002 | 1.78 | 2.27 |
+| EG2 部分更新 (BCE) | Task 1-dim | 1.62 | 38.3 | +0.002 | 1.78 | 2.27 |
+| EG2 部分更新 (BCE) | Task 2 | 4.31 | 76.8 | +0.001 | 2.27 | 2.27 |
+| EG2 部分更新 (InfoNCE) | Task 1 | 1.62 | 38.2 | +0.000 | 1.78 | 2.27 |
+| EG2 部分更新 (InfoNCE) | Task 1-dim | 1.61 | 37.9 | -0.002 | 1.78 | 2.27 |
+| EG2 部分更新 (InfoNCE) | Task 2 | 4.30 | 76.7 | +0.002 | 2.27 | 2.27 |
+| SigLIP 2 部分更新 | Task 1 | 1.43 | 30.2 | +0.001 | 0.80 | 0.82 |
+| SigLIP 2 部分更新 | Task 1-dim | 1.42 | 29.4 | -0.001 | 0.80 | 0.82 |
+| SigLIP 2 部分更新 | Task 2 | 2.85 | 65.0 | +0.000 | 0.82 | 0.82 |
+| Qwen ZS | Task 1 | 1.09 | 8.1 | -0.002 | 17.78 | 17.77 |
+| Qwen ZS | Task 1-dim | 1.12 | 10.6 | -0.006 | 17.78 | 17.77 |
+| Qwen ZS | Task 2 | 1.31 | 23.4 | -0.001 | 18.13 | 18.01 |
+| Qwen FT | Task 1 | 1.10 | 8.8 | +0.001 | 17.78 | 17.77 |
+| Qwen FT | Task 1-dim | 1.12 | 10.6 | +0.005 | 17.78 | 17.77 |
+| Qwen FT | Task 2 | 1.31 | 23.7 | +0.004 | 18.13 | 18.01 |
+
+エンコーダの高速化は Task 2 で大きい（EG2 系 4.26–4.31 倍、
+SigLIP 2 系 2.85–2.86 倍）。候補 4 枚のエンコードが省ける
+ためである。Task 1 系では 2 枚中 1 枚しか省けず、画像読込・
+前処理の固定費が残るため 1.42–1.62 倍にとどまる。Qwen は
+Task 2 でも 1.31 倍（23–24% 削減）である。段階別内訳では
+vision が 188 ms から 32 ms へ減る一方、prefill 442 ms と
+decode 約 70 ms が支配項であり、キャッシュを入れても
+583–584 ms かかる。これはプロンプト構造に起因する構造的な
+限界で、候補 KV の再利用ができない限り解消しない。VRAM は
+エンコーダ cache でプール常駐分だけ増える場合がある
+（EG2 Task 1 系で +0.50 GB）が、最大でも 2.27 GB で、
+Qwen の 18.13 GB とは桁が違う。Qwen のキャッシュファイルは
+21.43 GB あり、転送の冷間効果（4.11.2 節）と合わせて
+運用上の負担になる。
+
+#### 4.11.4 準備コストと累積コスト
+
+累積コストは「総 GPU 秒(N) = 準備コスト + N × 平均
+レイテンシ」で定義する。準備コストは学習コスト +
+プール/キャッシュ構築とし、nocache では構築分を含めない。
+学習コストは既存の実測台帳の L4 記録を用い、本実験では
+再測定していない。表 11 に準備コストと cache 導入の
+損益分岐 N、図 10–13 に累積曲線を示す。
+
+**表 11: 準備コストと cache 導入の損益分岐 N（構築の括弧内は encode 分。分岐 N は cache の累積コストが nocache を下回るクエリ数）**
+
+| 条件 | 学習 s | 構築 s（encode） | 準備合計 s | 分岐 N Task 1 | Task 1-dim | Task 2 |
+|---|---|---|---|---|---|---|
+| SigLIP 2 凍結 | 2.2 | 20.0 (20.0) | 22.2 | 3,101 | 3,162 | 720 |
+| EG2 凍結 | 2.0 | 256.7 (256.7) | 258.7 | 3,742 | 3,725 | 702 |
+| EG2 部分更新 (BCE) | 6,286.7 | 254.1 (254.1) | 6,540.8 | 3,703 | 3,683 | 693 |
+| EG2 部分更新 (InfoNCE) | 6,177.4 | 253.8 (253.8) | 6,431.3 | 3,701 | 3,734 | 693 |
+| SigLIP 2 部分更新 | 375.4 | 20.2 (20.2) | 395.7 | 3,122 | 3,210 | 728 |
+| Qwen ZS | 0.0 | 1,124.0 (142.7) | 1,124.0 | 34,880 | 26,882 | 6,290 |
+| Qwen FT | 35,112.3 | 733.4 (140.1) | 35,845.6 | 21,081 | 17,453 | 4,048 |
+
+![Task 1 の累積コスト](../../results/infer_cost/figures/cumulative_cost_task1.svg)
+
+*図 10: Task 1 の累積コスト（準備コスト + N × 平均レイテンシ）。*
+
+![Task 1-dim の累積コスト](../../results/infer_cost/figures/cumulative_cost_task1_dim.svg)
+
+*図 11: Task 1-dim の累積コスト（図 10 と同定義）。*
+
+![Task 2 の累積コスト](../../results/infer_cost/figures/cumulative_cost_task2.svg)
+
+*図 12: Task 2 の累積コスト（図 10 と同定義）。*
+
+![3 タスク合算の累積コスト](../../results/infer_cost/figures/cumulative_cost_pooled.svg)
+
+*図 13: 3 タスク合算の累積コスト（図 10 と同定義）。*
+
+Qwen のキャッシュ構築は 21.43 GB の safetensors 書込みが
+支配的で（ZS は構築 1,124.0 秒のうち encode 142.7 秒・
+save 981.3 秒）、実運用準備コストには書込み込みの実測総時間を
+用いた。埋め込みをメモリ常駐させる運用では構築費は encode
+分まで下がり、損益分岐 N も下がる（Qwen の encode-only 分岐は
+774–4,428 クエリ）。
+
+cache 導入の損益分岐はエンコーダでは現実的である。EG2 系の
+プール構築約 254 秒は Task 2 で約 700 クエリ（693–702）、
+Task 1 系で約 3,700 クエリ（3,683–3,742）で回収でき、
+SigLIP 2 系も Task 2 で約 720–728 クエリである。候補
+カタログが固定される実運用ではキャッシュ前提が妥当である。
+Qwen は書込み込みでは Task 2 でも 4,048–6,290 クエリ、
+Task 1 では 21,081–34,880 クエリを要する。
+
+partial vs frozen の時間面の損益分岐は実用域にない。partial の
+レイテンシは frozen とほぼ同じため、分岐は数百万クエリ規模
+（EG2 部分更新 BCE の cache・Task 2 で 4,631,789）か、
+SigLIP 2 部分更新の Task 1 / Task 2 のように存在しない。
+partial の価値は速度ではなく精度であり、EG2 部分更新は
+Task 2 で +0.098、SigLIP 2 部分更新は +0.063 の精度をほぼ
+同じレイテンシで得る。準備差は EG2 で約 6,282 秒、
+SigLIP 2 で約 373 秒であり、この精度差をどう評価するかは
+運用側の判断になる。
+
+Qwen FT の準備コスト 35,112.3 秒（cache 構築込み
+35,845.6 秒）は時間面では回収できない。ZS との分岐は
+nocache では存在せず（FT のレイテンシが ZS 以下にならない）、
+cache でも Task 1 で 17,404,869 クエリ、Task 1-dim で
+5,802,269,965 クエリ、Task 2 で 25,657,730 クエリである。
+しかも Task 2 では精度が ZS を 0.241 下回るため、時間を
+かけても精度は得られない。FT の Task 1 系の精度向上
+（+0.089 / +0.094、cache）自体も EG2 部分更新の水準に
+達しておらず、準備コストを払う根拠は本条件の範囲では
+見当たらない。
+
+#### 4.11.5 エネルギー
+
+gross J/query はレイテンシ差をほぼそのまま反映する。cache 時で
+SigLIP 2 系約 0.65 J/query、EG2 系約 6.6 J/query、Qwen
+25–41 J/query であり、nocache の EG2 Task 2 は
+31.10 J/query まで上がる。平均電力はエンコーダで 42–65 W、
+Qwen で約 70 W であり、モデル規模と prefill 支配が電力面でも
+効いている。net J/query はアイドル電力（条件起動ごとに測定、
+29.1〜35.6 W）の差し引き方に依存するため、条件間比較は
+gross を主とし、net は参考値として併記するにとどめる
+（全数値は results/infer_cost/analysis/energy_comparison.csv）。
+
+#### 4.11.6 推論測定の限界
+
+- チェックポイントは seed 0 のみで、学習 seed のばらつきは
+  評価していない。精度点は seed 0 の値である。
+- 単一 GPU（L4）・batch size 1 の測定である。バッチ推論や
+  別 GPU では相対順位が変わりうる。
+- 候補プールは評価セットのレンダリング union 2,555 種であり、
+  候補カタログが固定される前提の測定である。候補が頻繁に
+  入れ替わる運用では構築費の償却条件が変わる。
+- 学習コストは既存の実測台帳から用い、本実験では再測定して
+  いない。論文規約（36,366 枚抽出を含む）の準備コストは
+  参考値として results/infer_cost/analysis/preparation_costs.csv
+  に併記した。
+- 電力は GPU 全体の NVML 測定であり、ホスト CPU や
+  ストレージの電力は含まない。
+- Qwen cache のプール値は反復 1 の冷間転送を含む
+  （4.11.2 節）。定常状態は反復 2–3 の値が代表する。
+
 ## 5. 考察
 
 **なぜ部分更新が勝つのか。** 部分更新は、凍結特徴の上に
@@ -849,7 +1192,10 @@ item 単位でも改善がほぼ一方通行（4.6 節）で、seed 変動の
 実測）と、VLM の追加学習より大幅に小さい。L4 での
 再生成では学習 1.75 GPU 時間 + 再抽出 1.02 GPU 時間
 （合計 2.77 GPU 時間）であった（機種が違うため M5 の
-記録と直接比較はしない）。
+記録と直接比較はしない）。推論コストでも、EG2 部分更新は
+Qwen の約 1/3〜1/5 のレイテンシ、約 1/8 の VRAM、
+約 1/4〜1/6 のエネルギーで全タスクの精度を上回り
+（4.11 節）、準備と運用の両面で優位が保たれた。
 
 **なぜ VLM の追加学習が Task 2 で崩れるのか。** 学習データが
 Task 1 形式の Yes/No ペアのみであったため、4 択の回答形式との
@@ -870,12 +1216,25 @@ Task 1-dim の非対称性（肯定項目の落ち込み）はその所見と
 制御実験は、この診断を同一モデル内の P(Yes) 対比で直接
 裏付けた。
 
-**実務家への指針。** 本研究の記録条件の範囲では、学習込みの実験総時間の
-小さい SigLIP 2 凍結 + 共通 head（0.35 GPU 時間）と、精度
-最大の部分更新（1.82 GPU 時間）が両端の候補になる。8B 級
-VLM の追加学習は、本条件ではコスト・精度のどちらでも優位が
-無かった。ただし外部評価や実運用の遅延・累積費用は測って
-いないため、この指針は本ベンチマーク内の観察に限る。
+**実務家への指針。** 主比較で学習を伴う 4 条件のうち、
+実験総時間が最も短いのは SigLIP 2 凍結 + 共通 head
+（0.35 GPU 時間）、平均精度が最も高いのは EG2 部分更新
+（1.82 GPU 時間）である。4.11 節の L4 での測定では、
+精度を最優先するなら EG2 部分更新
+（InfoNCE）であり、cache 時約 111 ms・2.27 GB・
+6.6 J/query で全タスク最高精度を出す。スループットと電力の
+制約が厳しいなら SigLIP 2 部分更新であり、約 15 ms・
+0.82 GB・0.65 J/query で Task 2 0.939 を出し、準備コストも
+395.7 秒と小さい。候補カタログが固定される運用では、
+キャッシュ構築費は Task 2 で約 700 クエリで回収できるため、
+キャッシュ前提の設計が妥当である。8B 級 VLM の追加学習は、
+学習時間（35,112 秒）を時間面で回収できず、Task 2 では
+精度も得られないため、本条件では採用根拠が無い。VLM を
+使う場合は、文字生成ではなく pairwise スコアリングのような
+選択能力を直接測る評価と、候補 KV を再利用できる
+プロンプト設計が前提になる。ただし外部評価は未実施であり、
+この指針は本ベンチマークと L4・batch 1 の測定条件の範囲に
+限る。
 
 **Phase 4 が主結論に加えるもの。** 損失を InfoNCE に変える
 だけで Task 1-dim が有意に改善し（4.10.1 節）、部分更新の
@@ -888,6 +1247,17 @@ VLM の追加学習は、本条件ではコスト・精度のどちらでも優�
 同一モデル内の対比で決定的に示した。実務的には、4 択の文字出力
 に頼る評価はモデルの選択能力を過小評価しかねないため、選択能力
 そのものを測る評価（pairwise スコアリング等）を併記すべきである。
+
+**推論コストが主結論に加えるもの。** 学習込み GPU 時間だけの
+比較では、実運用での応答速度は分からなかった。同一 GPU で
+推論を測定すると、次の傾向が見られた。
+部分更新は準備コストが凍結条件より大きいにもかかわらず、
+推論レイテンシが凍結とほぼ同じで精度だけが高いため、
+累積コスト曲線では常に凍結条件の上方（高精度側）に位置する。
+Qwen は準備・推論の両方で最も高価であり、キャッシュによる
+高速化も prefill 支配のため限られる。「最大のモデルや最も
+高価な手法が最良の実運用点を与えない」という主結論は、
+準備コストと推論コストの両軸で支持される。
 
 ## 6. 制限事項
 
@@ -905,9 +1275,12 @@ VLM の追加学習は、本条件ではコスト・精度のどちらでも優�
   水増しは認められなかった（4.9 節）。
 - 配布 split の ID 数は [1] v2 の記載と異なる。どちらが正かは
   配布元の今後の更新を待つ。
-- GPU 機種は run ごとに異なる（RTX 4090、RTX PRO
-  4000 / 4500）。GPU 時間は機種差と計測境界の差を含むため、
-  効率の厳密比較には機種を揃えた再測が必要である。
+- 学習・抽出の GPU 時間は run ごとに機種が異なる
+  （RTX 4090、RTX PRO 4000 / 4500、L4 等）ため、準備コストの
+  厳密比較には留保が付く。推論コストについては機種を揃えた
+  再測（同一 L4、4.11 節）を実施したが、学習コスト自体は
+  再測定しておらず、累積比較の準備コストには台帳の L4 記録を
+  用いた。
 - 部分更新 seed 0 の工程別 GPU 時間の合計（約 2.20
   GPU-h、7,913.2 秒）と、当時記録した実行環境の実働時間
   （約 1.85 時間、約 6,647 秒）が整合しない。工程合計が
@@ -930,8 +1303,9 @@ VLM の追加学習は、本条件ではコスト・精度のどちらでも優�
   記録されていたが、実ファイルが失われており検証はできない。
   現行の集計スクリプト（M6 実行時と同一版）の列定義は
   一致しており、フィクスチャ実行では列ずれは再現しなかった
-  （列対応の回帰テストを追加した）。累積費用の図は元データの
-  喪失のため作成できなかった。
+  （列対応の回帰テストを追加した）。当時の累積費用の図は
+  元データの喪失のため再構成できなかったが、本稿の累積コスト
+  比較（4.11.4 節）は新規の推論測定に基づく別物である。
 - 元の保存済み予測とコスト台帳の一部は、保存先ボリュームの
   削除により失われた。凍結条件については 2026-12-02 に
   Colab（A100）で特徴を再生成し、seed 0 の精度が M3 の
@@ -948,7 +1322,14 @@ VLM の追加学習は、本条件ではコスト・精度のどちらでも優�
 - Phase 4 の 3 実験はいずれも seed 0 のみであり、3 seed 平均は
   未測定である。InfoNCE 版と SigLIP 2 部分更新の有意差の判定は
   seed 0 の一点比較に基づくため、seed 変動の範囲は今後の課題
-  である。
+  である。推論コスト測定（4.11 節）も seed 0 のチェックポイント
+  のみであり、精度点の seed 変動は未評価である。
+- 推論コストは単一 GPU（L4）・batch size 1・候補カタログ固定
+  （評価 union 2,555 種）の条件で測った。バッチ推論、別 GPU、
+  候補が頻繁に入れ替わる運用では相対順位と損益分岐が
+  変わりうる。電力は GPU の NVML 測定のみで、ホスト側の
+  電力は含まない。net J/query はアイドル電力の起動差のため
+  条件間比較の主指標には使っていない。
 - zero-shot は決定的評価の単一ランであり seed 分散を持たない。
   重なり分析では同一ランを 3 seed 分に再利用した。
 - Qwen の追加学習は公式の重み・ログが非公開のため「LoRA の
@@ -962,22 +1343,32 @@ VLM の追加学習は、本条件ではコスト・精度のどちらでも優�
 
 主比較で最も高い平均精度を示したのは EG2 の部分更新であった。
 Qwen の 3,000 問の推論は追加学習なしで 633.6 秒、QLoRA 後で
-621.2 秒だった（RTX 4090、seed 0）。画像エンコーダは評価画像の
-特徴抽出を含む推論時間が未計測であり、実験総時間から運用時の速度
-順位は判断できない。VLM の追加学習は Yes/No
-タスクでは有効でも、学習に使わなかった回答形式のタスクでは、
-選択能力ではなくラベル対応の形で崩壊しうる。その崩壊は、
-失敗分類と文字ずれ診断まで行って初めて正しく理解できる。
-Phase 4 の制御実験は、この崩壊がデコードの問題であることを
-同一モデル内の対比で直接確認した（4.10.3 節）。
-精度の数字だけでなく、コスト記録と失敗の内訳まで含めて
+621.2 秒だった（RTX 4090、seed 0）。主比較の実験総時間
+だけからは、新規図面に対する応答速度の順位は判断できない。
+そこで同一 GPU（L4、batch 1）で推論を別途計測した。
+EG2 部分更新（InfoNCE）は cache 時
+約 111 ms・2.27 GB・6.6 J/query で全タスク最高精度
+（0.790 / 0.784 / 0.952）を出し、Qwen は 354–584 ms を
+要してもどのタスクでもエンコーダの精度を超えなかった。
+SigLIP 2 部分更新は約 15 ms で Task 2 0.939 に達し、
+低レイテンシ側の実運用点を与える。累積コストでは、
+エンコーダのキャッシュ構築は Task 2 で約 700 クエリで
+回収できる一方、partial の価値は速度ではなく精度であり、
+Qwen 追加学習の準備 35,112 秒は時間面では回収できない。
+VLM の追加学習は Yes/No タスクでは有効でも、学習に
+使わなかった回答形式のタスクでは、選択能力ではなく
+ラベル対応の形で崩壊しうる。その崩壊は、失敗分類と
+文字ずれ診断まで行って初めて正しく理解できる。Phase 4 の
+制御実験は、この崩壊がデコードの問題であることを同一
+モデル内の対比で直接確認した（4.10.3 節）。精度の数字
+だけでなく、準備コスト・推論コスト・失敗の内訳まで含めて
 初めて、適応戦略の選択は根拠を持てる。本稿の記録一式
 （予測・コスト・分析コード）はリポジトリで公開する予定である。
 
-Phase 4 の追加実験（4.10 節）はすべて実施済みである。残る
-課題は、Phase 4 の 3 実験がいずれも seed 0 のみであることの
-解消（3 seed での再現）、Qwen の複数 seed での再学習、機種を
-揃えたコストの厳密比較である。
+残る課題は、Phase 4 と推論コスト測定がいずれも seed 0 のみ
+であることの解消（3 seed での再現）、Qwen の複数 seed での
+再学習、バッチ推論と別 GPU での推論コストの再測、候補 KV を
+再利用できるプロンプト設計での Qwen キャッシュの再評価である。
 
 ## データと帰属
 
@@ -1083,7 +1474,12 @@ C 97 / D 121。正解分布はほぼ均等である。
 - 分析コード: scripts/verify_m7.py、scripts/analyze_m7.py、
   scripts/cost_reading_m7.py、scripts/analyze_review_followup.py、
   scripts/analyze_phase4_infonce.py、scripts/analyze_phase4_siglip2.py、
-  scripts/analyze_phase4_qwen.py、scripts/eval_qwen_controls.py
-  （単体テスト 73 件、1 件 skip）。
+  scripts/analyze_phase4_qwen.py、scripts/eval_qwen_controls.py、
+  scripts/measure_infer_cost.py、scripts/measure_infer_cost_qwen.py、
+  scripts/analyze_infer_cost.py（単体テスト 114 件、1 件 skip）。
 - 本稿の検証: 保存済み予測の全 39 項目の再計算が主比較の
   報告値と完全一致（詳細はリポジトリの検証結果文書に記録）。
+  推論コスト測定は全 126 ブロックの per-query 行からの
+  再計算が保存済みサマリと一致（詳細は
+  docs/INFER_COST_RESULTS.md と
+  results/infer_cost/analysis/verification_summary.json）。

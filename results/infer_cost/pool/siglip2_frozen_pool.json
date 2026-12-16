@@ -1,0 +1,15 @@
+{
+  "batch_size": 64,
+  "condition": "siglip2_frozen",
+  "encode_loop_seconds": 19.98608237899998,
+  "encoder_revision": "local-sha256:df169aa4e0930d43bd9fe09aa74864e2f3e00b911c3173eaa9ec19ede0a247ec",
+  "file_bytes": 8320528,
+  "gpu_hours": 0.005555380283333307,
+  "model_id": "google/siglip2-base-patch16-224",
+  "peak_vram_allocated_gb": 1.026388992,
+  "peak_vram_reserved_gb": 1.117782016,
+  "pool_sha256": "5edfd45f288024867ab9350c9b3a44821a55f8e19ce486481d10c882bd50e302",
+  "pool_size": 2555,
+  "save_seconds": 0.012715010000192706,
+  "total_seconds": 19.999369019999904
+}

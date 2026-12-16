@@ -1,0 +1,77 @@
+{
+  "summary_rows": 126,
+  "preparation_rows": 9,
+  "cost_records": 177,
+  "per_query_files": 126,
+  "summary_json_files": 126,
+  "blocks_complete": 126,
+  "rep_predictions_deterministic": true,
+  "max_diff_accuracy": 1.3877787807814457e-17,
+  "max_diff_latency_ms": 5.684341886080802e-14,
+  "max_diff_stage_ms": 5.684341886080802e-14,
+  "max_breakdown_residual_ms": 1.1368683772161603e-13,
+  "costs": {
+    "total_records": 177,
+    "valid_records": 155,
+    "invalid_records": 22,
+    "valid_by_kind": {
+      "infer_latency_model_load": 15,
+      "infer_latency_pool_build": 5,
+      "infer_latency_union_extract": 2,
+      "infer_latency_pool_load": 5,
+      "infer_latency": 126,
+      "infer_latency_qwen_cache_build": 2
+    },
+    "invalid_by_kind": {
+      "infer_latency_model_load": 3,
+      "infer_latency_qwen_cache_build": 1,
+      "infer_latency": 18
+    },
+    "invalid_block_records": 18,
+    "invalid_conditions": [
+      "qwen_ft"
+    ],
+    "encoder_valid_records": 112,
+    "qwen_zs_valid_records": 22,
+    "qwen_ft_v4_valid_records": 21,
+    "problems": []
+  },
+  "equivalence": {
+    "qwen_zs": {
+      "n_items": 150,
+      "input_ids_equal_rate": 1.0,
+      "grid_equal_rate": 1.0,
+      "first_token_equal_rate": 0.9733333333333334,
+      "generated_equal_rate": 0.9733333333333334,
+      "pred_equal_rate": 0.9733333333333334,
+      "manual_vs_generate_equal_rate": 1.0,
+      "logits_cosine_min": 0.9991918802261353,
+      "logits_cosine_mean": 0.9998091419537862,
+      "max_image_embeds_abs_diff": 2.361328125,
+      "max_deepstack_abs_diff": 0.4609375,
+      "max_logits_abs_diff": 1.5,
+      "n_pred_flips": 4
+    },
+    "qwen_ft": {
+      "n_items": 150,
+      "input_ids_equal_rate": 1.0,
+      "grid_equal_rate": 1.0,
+      "first_token_equal_rate": 1.0,
+      "generated_equal_rate": 1.0,
+      "pred_equal_rate": 1.0,
+      "manual_vs_generate_equal_rate": 1.0,
+      "logits_cosine_min": 0.9990767240524292,
+      "logits_cosine_mean": 0.9998570605119069,
+      "max_image_embeds_abs_diff": 3.04296875,
+      "max_deepstack_abs_diff": 0.4189453125,
+      "max_logits_abs_diff": 0.5,
+      "n_pred_flips": 0
+    },
+    "qwen_zs_flip_margins": {
+      "n_flips": 4,
+      "max_competing_margin": 0.75,
+      "n_exact_ties_nocache": 2,
+      "min_logits_cosine": 0.999413251876831
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "adapter_smoke": {
+    "adapter_b_norm_median": 0.4304756820201874,
+    "adapter_b_norm_min": 0.09388700127601624,
+    "adapter_load_warnings": [
+      "UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao."
+    ],
+    "adapter_modules_expected": 369,
+    "adapter_modules_matched": 369,
+    "adapter_smoke_pass": 1,
+    "expected_adapter_sha256": "de39b613f678d8c8918005aa3fda10d472a7e971fb172c7840eb247e5b757bfc",
+    "probe_item_id": "t1_sample_868441_0",
+    "probe_logit_max_abs_diff": 16.625
+  },
+  "attn_implementation": "sdpa",
+  "cache_source": "cache_file",
+  "condition": "qwen_ft",
+  "first_token_equal_rate": 1.0,
+  "generated_equal_rate": 1.0,
+  "grid_equal_rate": 1.0,
+  "inference_mode": true,
+  "input_ids_equal_rate": 1.0,
+  "manual_vs_generate_equal_rate": 1.0,
+  "max_deepstack_abs_diff": 0.4189453125,
+  "max_image_embeds_abs_diff": 3.04296875,
+  "max_logits_abs_diff": 0.5,
+  "n_items": 150,
+  "pred_equal_rate": 1.0,
+  "prefill_logits": "last_position_only (logits_to_keep=1 equivalent)"
+}

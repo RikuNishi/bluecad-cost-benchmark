@@ -1,0 +1,13 @@
+{
+  "batch_size": 64,
+  "condition": "eg2_frozen",
+  "encode_loop_seconds": 3628.070119978,
+  "encoder_revision": "local-sha256:943927e9c8f27a84a0ca15323ea7cb4c692d61d37ecec89c85fb886a83403a8d",
+  "file_bytes": 122045712,
+  "gpu_hours": 1.0078461777152776,
+  "items": 36366,
+  "model_id": "google/embeddinggemma-2",
+  "peak_vram_allocated_gb": 6.44153088,
+  "peak_vram_reserved_gb": 9.317646336,
+  "total_seconds": 3628.246239775
+}
