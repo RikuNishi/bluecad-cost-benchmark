@@ -1,4 +1,4 @@
-# Accuracy per GPU-Hour: A Controlled Cost Benchmark of Adaptation Strategies for CAD Drawing–Render Matching
+# Accuracy and Inference Time for CAD Drawing–Render Matching: Separating Evaluation from Training and Feature Extraction
 
 **Riku Imanishi**（所属: TODO）
 草稿 — 2026-11-10、2026-11-11 改訂（外部レビューと追加診断を反映）。本稿の数値はすべて本研究の実測値であり、文献値は文献値として区別して表記する。
@@ -15,9 +15,9 @@ three seeds, partial updating of a frozen embedding encoder
 (EmbeddingGemma 2; last two vision blocks plus image-side
 projection and pooling) achieves the best
 accuracy on all three tasks (Task 1 0.766 ± 0.003, Task 1-dim
-0.759 ± 0.002, Task 2 0.950 ± 0.004) at a mean cost of 1.82
-GPU-hours per run, while QLoRA fine-tuning of an 8B
-vision-language model (Qwen3-VL 8B) costs more (4.38 GPU-hours)
+0.759 ± 0.002, Task 2 0.950 ± 0.004) at a mean full-run cost of 1.82
+GPU-hours including training, while the QLoRA condition for an 8B
+vision-language model (Qwen3-VL 8B) takes 4.38 GPU-hours in total
 and collapses on the multiple-choice task (0.230 ± 0.065). A
 failure taxonomy of the saved generations, extended with a
 letter-shift diagnostic, shows the collapse is primarily a
@@ -32,7 +32,13 @@ answers negative items almost perfectly (0.85–0.97) while positive
 items drop to 0.40–0.56. Frozen encoders with the common head remain
 competitive at lower recorded cost (0.35–1.12 GPU-hours per run
 under our recording conventions, against 1.82 for the partial
-update and 4.38 for the QLoRA fine-tune). We also disclose and
+update and 4.38 for the QLoRA fine-tune). Inference costs tell a
+different story. On the RTX 4090, Qwen processed 3,000 questions
+in 633.6 s before and 621.2 s after fine-tuning (seed 0).
+Training alone took 10,979.2 s. Encoder evaluation used cached
+features for both inputs. The extraction logs combine training,
+validation and test images, so we cannot rank the models by
+end-to-end inference time for new drawings. We also disclose and
 quantify an overlap between our training pairs and the official
 evaluation items (Section 4.9). The overlap strata consist
 entirely of negative items, so pooled stratum comparisons are
@@ -90,8 +96,8 @@ Recall@1、未知の場合で 43% にとどまり、6 つの zero-shot
    20,000 学習ペア、同じ検証集合、同じ採点（分母は全問）を適用し、
    全 run に GPU 時間の実測記録を付けた。3 seed の平均では、
    EmbeddingGemma 2 の部分更新が全タスクで最良の平均精度を示し、
-   平均 1.82 GPU 時間であった。最も高コストな Qwen3-VL 8B の
-   QLoRA 追加学習（4.38 GPU 時間）は Task 1 では2位につける一方、
+   学習を含む実験総時間は平均 1.82 GPU 時間であった。Qwen3-VL 8B の
+   QLoRA 条件（実験総時間 4.38 GPU 時間）は Task 1 では2位につける一方、
    Task 2 では最下位に崩れた。
 2. **Task 2 崩壊の失敗分類と文字ずれ診断。** 保存済み生成文を
    共通パーサで分類し、さらに予測文字と正解文字のずれを数えた。
@@ -150,7 +156,7 @@ Qwen3-VL 8B [6] を用いた。
 見積りか、特徴抽出を含むか）が手法ごとに異なると比較は崩れる。
 本稿では全 run に同一形式のコスト記録（GPU 機種、wall 時間、
 GPU 時間、ピーク VRAM、バッチサイズ、精度、処理件数）を義務付け、
-主指標を実測 GPU 時間に統一した。
+学習を除いた評価時間と、学習を含む実験総時間を区別する。
 
 ## 3. 方法
 
@@ -291,7 +297,11 @@ multiple_letters（複数の候補文字）、parsed_but_wrong
 
 全 run（特徴抽出・学習・推論）にコスト記録を付けた: GPU 機種、
 wall 時間、GPU 時間、ピーク VRAM、バッチサイズ、精度区分、
-処理件数。主指標は実測 GPU 時間（GPU-h）で、金額換算は
+処理件数。推論コストは学習を除いた評価工程の経過時間で示す。
+Qwen は画像読込・前処理・生成・採点・保存と初回のモデル読込を含む。
+エンコーダは図面と候補の保存済み特徴を使い、特徴転送・分類器による
+判定・採点・保存を含む。両方式の速度比は求めない。
+実験予算の指標として合計 GPU 時間（GPU-h）を併記する。金額換算は
 レンタル単価に依存するため本文では扱わない。ただし GPU 機種は
 run ごとに異なり、工程の計測境界（モデルロードの扱い等）も
 完全には揃っていないため、GPU 時間は「本研究の記録規約の下
@@ -329,7 +339,7 @@ GPU 時間の配賦であり、条件間で共有された抽出を seed ごと�
 **表 1: 主比較（3 seed 平均 ± 標準偏差、accuracy_all。回答率は
 Task 2 で Qwen FT 平均 0.806 / Qwen ZS 0.960、他は全て 1.0）**
 
-| 条件 | GPU-h 平均 | Task 1 | Task 1-dim | Task 2 |
+| 条件 | 実験総計 GPU-h | Task 1 | Task 1-dim | Task 2 |
 |---|---|---|---|---|
 | SigLIP 2 凍結 | 0.354 | 0.727 ± 0.002 | 0.693 ± 0.020 | 0.880 ± 0.007 |
 | EG2 凍結 | 1.121 | 0.737 ± 0.005 | 0.671 ± 0.007 | 0.859 ± 0.011 |
@@ -384,9 +394,24 @@ Task 1 で 120 / 91、Task 1-dim で 185 / 95、Task 2 で
 114 / 13）とよく一致し、特に Task 2 の改善がほぼ
 一方通行であることが再生成でも再現された。
 
-![精度 vs GPU 時間](../../results/m7/figures/cost_accuracy.png)
+**推論時間（主比較、seed 0）。** RTX 4090 上で Qwen3-VL 8B の
+評価にかかった時間は、各 1,000 問の Task 1 / 1-dim / 2 の順に、
+追加学習なしで 175.1 / 145.3 / 313.2 秒、QLoRA 後で
+176.2 / 143.6 / 301.4 秒であった。3,000 問の合計はそれぞれ
+633.6 秒と 621.2 秒であり、実験総時間の差はほぼ学習（10,979.2 秒）
+に由来する。評価時間を問題数で割ると 211.2 / 207.1 ms となるが、
+単発の応答遅延や学習による高速化を示すものではない。
 
-*図 4: 精度 vs 平均 GPU 時間（タスク別、3 seed 平均 ± 標準偏差）。
+**特徴を保存済みの場合。** 同じ 3,000 問の評価は、凍結 SigLIP 2 と
+凍結 EG2 で 0.8 秒と 0.7 秒（RTX 4090）、部分更新 EG2 では
+1.7 秒（RTX PRO 4000 Blackwell）だった。別計測の特徴抽出は
+学習・検証・評価の計 36,366 画像が対象で、所要時間は順に
+592 / 1,820 / 3,130 秒。評価画像のみの抽出時間は切り分けられず、
+新規図面の入力から回答までの速度順位は不明である。
+
+![精度 vs 実験総時間](../../results/m7/figures/cost_accuracy.png)
+
+*図 4: 精度と学習・特徴抽出・全問評価の実験総時間（Qwen ZS は単一ラン、他は 3 seed 平均 ± 標準偏差）。
 部分更新が左上の効率フロンティアに位置し、Qwen FT は Task 2 で
 右下に沈む。*
 
@@ -399,7 +424,7 @@ Task 1 で 120 / 91、Task 1-dim で 185 / 95、Task 2 で
 な規則である。その規則では、Task 1（最高 0.766）でも Task 2
 （最高 0.950）でも部分更新だけが圏内に入る。次点との差は
 Task 1 で Qwen FT が 0.016、Task 2 で SigLIP 2 凍結が 0.070
-である。記録上の絶対的な安さでは SigLIP 2 凍結（0.354 GPU-h）
+である。学習を伴う 4 条件の実験総時間は SigLIP 2 凍結（0.354 GPU-h）
 が最も小さく、精度の代償は Task 1 で −0.039、Task 2 で
 −0.070 にとどまる。Qwen FT は記録上の GPU 時間が最大で、
 Task 2 精度は最低であった。
@@ -845,7 +870,7 @@ Task 1-dim の非対称性（肯定項目の落ち込み）はその所見と
 制御実験は、この診断を同一モデル内の P(Yes) 対比で直接
 裏付けた。
 
-**実務家への指針。** 本研究の記録条件の範囲では、記録コストの
+**実務家への指針。** 本研究の記録条件の範囲では、学習込みの実験総時間の
 小さい SigLIP 2 凍結 + 共通 head（0.35 GPU 時間）と、精度
 最大の部分更新（1.82 GPU 時間）が両端の候補になる。8B 級
 VLM の追加学習は、本条件ではコスト・精度のどちらでも優位が
@@ -935,9 +960,11 @@ VLM の追加学習は、本条件ではコスト・精度のどちらでも優�
 
 ## 7. 結論
 
-共通プロトコルと実測コスト記録のもとで適応戦略を比べると、
-勝者は最大のモデルでも最も高価な手法でもなく、凍結
-エンコーダの部分更新であった。VLM の追加学習は Yes/No
+主比較で最も高い平均精度を示したのは EG2 の部分更新であった。
+Qwen の 3,000 問の推論は追加学習なしで 633.6 秒、QLoRA 後で
+621.2 秒だった（RTX 4090、seed 0）。画像エンコーダは評価画像の
+特徴抽出を含む推論時間が未計測であり、実験総時間から運用時の速度
+順位は判断できない。VLM の追加学習は Yes/No
 タスクでは有効でも、学習に使わなかった回答形式のタスクでは、
 選択能力ではなくラベル対応の形で崩壊しうる。その崩壊は、
 失敗分類と文字ずれ診断まで行って初めて正しく理解できる。
